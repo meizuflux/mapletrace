@@ -371,8 +371,9 @@ async def _save_upload(file: UploadFile, dest: Path) -> dict:
 
 def _allocate_version(meta: dict) -> int:
     """Next evidence version. Caller holds `_lock`; the reservation keeps concurrent uploads distinct."""
-    used = [int(v.get("version") or 0) for v in meta.get("versions", [])]
-    used.append(int(meta.get("reserved_version") or 0))
+    used = [history.version_number(v.get("version")) for v in meta.get("versions", [])]
+    used.append(history.version_number(meta.get("reserved_version")))
+    used.extend(history.version_number(u.get("version")) for u in meta.get("pending_uploads", []))
     version = max(used, default=0) + 1
     meta["reserved_version"] = version
     return version
@@ -460,21 +461,70 @@ def _llm_config(meta: dict, case_dir: Optional[Path] = None) -> Optional[dict]:
     return config
 
 
+def _publish_version(case_dir: Path, version: int, uploads: list[dict], summary: dict) -> None:
+    """Record a finished version and accept the originals that run consumed.
+
+    Accepted uploads only grow, and staged candidates up to this version are either accepted here or were
+    already part of an earlier publication. A slower earlier version that finishes after a newer one can
+    therefore add its own evidence but cannot remove the newer version's uploads.
+    """
+    with _lock:
+        meta = _read_json(case_dir / "case.json")
+        accepted = list(meta.get("uploads") or [])
+        seen = {u.get("stored") for u in accepted}
+        for upload in uploads:
+            if upload.get("stored") not in seen:
+                accepted.append({k: v for k, v in upload.items() if k != "version"})
+                seen.add(upload.get("stored"))
+        meta["uploads"] = accepted
+        staged = [u for u in meta.get("pending_uploads") or []
+                  if history.version_number(u.get("version")) > version]
+        if staged:
+            meta["pending_uploads"] = staged
+        else:
+            meta.pop("pending_uploads", None)
+        meta.setdefault("versions", []).append({"version": version, "ingest_dir": str(Path("ingest") / f"v{version}"),
+                                                "analysis_dir": str(Path(summary["out_dir"]).resolve().relative_to(case_dir.resolve())),
+                                                "created": _now(), "changes": summary["changes"]})
+        meta["latest"] = history.latest_version_index(meta["versions"])
+        _write_json(case_dir / "case.json", meta)
+
+
+def _discard_staged_upload(case_dir: Path, version: int) -> None:
+    """Drop the candidate a failed run staged, so a retry starts from accepted evidence plus the new input."""
+    with _lock:
+        meta = _read_json(case_dir / "case.json")
+        staged = list(meta.get("pending_uploads") or [])
+        remaining = [u for u in staged if history.version_number(u.get("version")) != version]
+        if len(remaining) == len(staged):
+            return
+        if remaining:
+            meta["pending_uploads"] = remaining
+        else:
+            meta.pop("pending_uploads", None)
+        _write_json(case_dir / "case.json", meta)
+
+
 def _run_version(job_id: str, case_id: str, version: int, previous: Optional[str], reingest: bool = True,
                  uploads: Optional[list[dict]] = None) -> None:
     case_dir = _cases() / case_id
     meta = _read_json(case_dir / "case.json")
+    if uploads is None:
+        uploads = [*(meta.get("uploads") or []), *(meta.get("pending_uploads") or [])]
+    else:
+        uploads = list(uploads)
     trace = None
     try:
         ingest_dir = case_dir / "ingest" / f"v{version}"
-        llm = _llm_config(meta, case_dir)
+        # The run's own upload set decides replay/record behaviour, not the still-unpublished case metadata.
+        llm = _llm_config({**meta, "uploads": uploads}, case_dir)
         trace = TraceWriter(ingest_dir / "trace.jsonl",
                             {"mode": "live" if meta.get("analysis_mode") == "live" else "replay", "llm": bool(llm),
                              "model": LLM_MODEL if llm else None,
                              **({"models": {"investigator": INVESTIGATOR.id, "vision": VISION.id}} if llm else {})})
         if reingest:
             _job(job_id, status="processing", progress=5, stage="ingest", message="Hashing and reading evidence")
-            src = _combined_zip(case_dir, uploads if uploads is not None else meta.get("uploads", []), version)
+            src = _combined_zip(case_dir, uploads, version)
             ingest_zip(src, ingest_dir, timezone=meta.get("timezone") or "UTC", case_name=meta.get("title"), overwrite=True,
                        trace=trace)
         _job(job_id, status="processing", progress=40, stage="analysis", message="Analysing evidence")
@@ -482,13 +532,7 @@ def _run_version(job_id: str, case_id: str, version: int, previous: Optional[str
         def progress(stage, pct):
             _job(job_id, status="processing", progress=40 + int(pct * 0.58), stage=stage, message=stage.replace("_", " "))
         summary = analyze(ingest_dir, None, previous, case_dir / "overrides.jsonl", llm, progress, trace)
-        with _lock:
-            meta = _read_json(case_dir / "case.json")
-            meta.setdefault("versions", []).append({"version": version, "ingest_dir": str(ingest_dir.relative_to(case_dir)),
-                                                    "analysis_dir": str(Path(summary["out_dir"]).resolve().relative_to(case_dir.resolve())),
-                                                    "created": _now(), "changes": summary["changes"]})
-            meta["latest"] = history.latest_version_index(meta["versions"])
-            _write_json(case_dir / "case.json", meta)
+        _publish_version(case_dir, version, uploads, summary)
         trace.finish("ready")  # after case.json lists the version, so a client that sees "ready" can load the case
         _job(job_id, status="ready", progress=100, stage="done", message="Analysis ready",
              summary=_public_summary(summary))
@@ -496,6 +540,10 @@ def _run_version(job_id: str, case_id: str, version: int, previous: Optional[str
         if trace is not None:
             trace.finish("failed")
         _log.exception("background analysis failed job=%s", job_id)
+        try:
+            _discard_staged_upload(case_dir, version)
+        except Exception:  # noqa: BLE001 - the job must still be reported as failed
+            _log.exception("could not discard staged evidence job=%s", job_id)
         _job(job_id, status="failed", progress=100, stage="failed", message=PUBLIC_JOB_FAILURE)
 
 
@@ -629,14 +677,15 @@ async def upload(request: Request, background: BackgroundTasks, file: UploadFile
     except ApiError:
         shutil.rmtree(case_dir, ignore_errors=True)  # a rejected upload leaves no empty case behind
         raise
-    uploads = [{**info, "stored": "upload_1.zip"}]
+    staged = {**info, "stored": "upload_1.zip", "version": 1}
     job_id = uuid.uuid4().hex
     meta = {"caseId": case_id, "title": case_name or Path(file.filename or "case").stem, "created": _now(),
-            "timezone": timezone_name, "llm": bool(llm), "analysis_mode": analysis_mode, "uploads": uploads,
-            "versions": [], "latest": None, "jobId": job_id, "trace_job": {"id": job_id, "version": 1}}
+            "timezone": timezone_name, "llm": bool(llm), "analysis_mode": analysis_mode, "uploads": [],
+            "pending_uploads": [staged], "reserved_version": 1, "versions": [], "latest": None, "jobId": job_id,
+            "trace_job": {"id": job_id, "version": 1}}
     _write_json(case_dir / "case.json", meta)
     _job(job_id, status="processing", progress=0, stage="queued", message="Queued", caseId=case_id)
-    background.add_task(_run_version, job_id, case_id, 1, None, uploads=list(uploads))
+    background.add_task(_run_version, job_id, case_id, 1, None, uploads=[staged])
     return {"jobId": job_id, "caseId": case_id}
 
 
@@ -1105,10 +1154,15 @@ async def add_evidence(case_id: str, request: Request, background: BackgroundTas
         previous = (str(case_dir / meta["versions"][meta["latest"]]["analysis_dir"])
                     if meta.get("latest") is not None else None)
         version = _allocate_version(meta)
-        meta["uploads"].append({**info, "stored": stored})
+        accepted = list(meta.get("uploads") or [])
+        pending = list(meta.get("pending_uploads") or [])
+        candidate = {**info, "stored": stored, "version": version}
+        # This run sees accepted evidence plus every earlier staged addition, so a later job that finishes
+        # first still analyses both uploads. The candidate stays staged until this run succeeds.
+        uploads = [*accepted, *pending, candidate]
+        meta["pending_uploads"] = [*pending, candidate]
         meta["trace_job"] = {"id": job_id, "version": version}
         _write_json(case_dir / "case.json", meta)
-        uploads = list(meta["uploads"])
     _job(job_id, status="processing", progress=0, stage="queued", message="Queued", caseId=case_id)
     background.add_task(_run_version, job_id, case_id, version, previous, uploads=uploads)
     return {"jobId": job_id, "caseId": case_id, "version": version}
