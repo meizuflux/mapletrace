@@ -395,13 +395,21 @@ def _combined_zip(case_dir: Path, uploads: list[dict], version: int) -> Path:
                 prefix = Path(u["stored"]).stem
                 with zipfile.ZipFile(case_dir / "uploads" / u["stored"]) as src:
                     for info in src.infolist():
-                        if not info.is_dir():
-                            budget.reserve(info)
-                            relpath, _ = archive_member_path(info)
-                            if relpath is None:
-                                continue
-                            with z.open(f"{prefix}/{info.filename}", "w", force_zip64=True) as target:
-                                copy_zip_member(src, info, target)
+                        if info.is_dir():
+                            continue
+                        budget.reserve(info)
+                        relpath, _ = archive_member_path(info)
+                        if relpath is None:
+                            continue
+                        # Writing a name string asks zipfile for a fresh ZipInfo, which stamps every member
+                        # with the 1980 default. Copying the source member keeps its timestamp (and the
+                        # cleaned path) while opening the destination in streaming write mode.
+                        member = copy.copy(info)
+                        member.filename = f"{prefix}/{relpath.as_posix()}"
+                        member.compress_type = zipfile.ZIP_DEFLATED
+                        member.file_size = info.file_size
+                        with z.open(member, "w", force_zip64=True) as target:
+                            copy_zip_member(src, info, target)
     return out
 
 
