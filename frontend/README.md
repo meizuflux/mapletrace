@@ -28,6 +28,8 @@ Add dependencies with `bun add <package>` or `bun add -d <package>` and commit `
 
 Chat follows `VITE_API_BASE_URL` (same-origin `/api` in development), or uses `VITE_CHAT_API_BASE_URL` verbatim when set.
 
+Canonical, Open Graph and Twitter image URLs default to `https://mapletrace.work` in live builds. Set `VITE_SITE_ORIGIN` to another absolute origin for an alternative deployment; the mock build emits them only when it is set.
+
 ## Routes
 
 | Path | View |
