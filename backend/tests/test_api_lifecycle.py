@@ -85,28 +85,66 @@ def test_trace_uses_latest_published_version(uploaded):
     assert client.get(f"/cases/{case_id}/trace").json()["status"] == "ready"
 
 
-@pytest.mark.parametrize("has_events", [True, False])
-def test_trace_follows_active_job_and_sanitizes_failure(uploaded, has_events):
+@pytest.mark.parametrize("job_status, has_events", [("processing", False), ("processing", True),
+                                                   ("failed", False), ("failed", True)])
+def test_trace_follows_the_initial_import_until_a_run_is_published(api, job_status, has_events):
+    appmod, client = api
+    case_id = f"initial-{job_status}-{'events' if has_events else 'empty'}"
+    root = appmod._cases() / case_id
+    root.mkdir()
+    job_id = "c" * 32
+    appmod._write_json(root / "case.json", {"caseId": case_id, "versions": [], "latest": None, "jobId": job_id,
+                                            "trace_job": {"id": job_id, "version": 1}})
+    lines = []
+    if has_events:
+        lines.append({"seq": 1, "type": "run_started", "mode": "live" if job_status == "processing" else "replay"})
+        if job_status == "failed":
+            lines.append({"seq": 2, "type": "run_finished", "status": "failed"})
+        (root / "ingest" / "v1").mkdir(parents=True)
+        (root / "ingest" / "v1" / "trace.jsonl").write_text(
+            "".join(json.dumps(event) + "\n" for event in lines))
+    appmod._job(job_id, status=job_status, message="private /filesystem/path")
+
+    body = client.get(f"/cases/{case_id}/trace").json()
+    assert body["status"] == job_status
+    assert [event["seq"] for event in body["events"]] == [event["seq"] for event in lines]
+    assert body["next"] == (lines[-1]["seq"] if lines else 0)
+    if job_status == "failed":
+        assert body["message"] == appmod.PUBLIC_JOB_FAILURE
+    else:
+        assert "message" not in body
+    assert client.get(f"/status/{job_id}").json()["status"] == job_status
+
+
+def test_trace_keeps_the_published_run_when_a_later_import_runs_or_fails(uploaded):
     appmod, client, case_id = uploaded
     root = appmod._cases() / case_id
+    before = client.get(f"/cases/{case_id}/trace").json()
+    board_before = client.get(f"/cases/{case_id}").json()
+    assert before["status"] == "ready" and before["events"]
+
+    job_id = "b" * 32
     case_path = root / "case.json"
     meta = appmod._read_json(case_path)
-    job_id = "b" * 32
     appmod._write_json(case_path, {**meta, "trace_job": {"id": job_id, "version": 2}})
-    appmod._job(job_id, status="processing")
-    if has_events:
-        active = root / "ingest" / "v2"
-        active.mkdir()
-        (active / "trace.jsonl").write_text('{"seq":1,"type":"run_started","mode":"live"}\n')
+    later = root / "ingest" / "v2"
+    later.mkdir()
+    (later / "trace.jsonl").write_text(
+        '{"seq": 1, "type": "run_started", "mode": "live"}\n'
+        '{"seq": 2, "type": "run_finished", "status": "failed"}\n')
 
+    appmod._job(job_id, status="processing")
     processing = client.get(f"/cases/{case_id}/trace").json()
-    assert processing["status"] == "processing"
-    assert len(processing["events"]) == int(has_events)
-    assert processing["timing"] == ("live" if has_events else "recorded")
+    assert processing == before, "a newer import must not replace the published board's replay"
+    assert client.get(f"/status/{job_id}").json()["status"] == "processing"
 
     appmod._job(job_id, status="failed", message="private /filesystem/path")
     failed = client.get(f"/cases/{case_id}/trace").json()
-    assert failed["status"] == "failed" and failed["message"] == appmod.PUBLIC_JOB_FAILURE
+    assert failed == before, "a failed later import must leave the published replay ready with its own events"
+    assert "message" not in failed
+    status = client.get(f"/status/{job_id}").json()
+    assert status["status"] == "failed" and status["message"] == appmod.PUBLIC_JOB_FAILURE
+    assert client.get(f"/cases/{case_id}").json() == board_before
 
 
 def test_readiness_checks_data_and_snapshot(api, tmp_path, monkeypatch):

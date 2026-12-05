@@ -1128,31 +1128,33 @@ def get_trace(case_id: str, after: str = "0"):
         raise ApiError(400, "bad_after", "after must be a non-negative integer")
     meta = _read_json(case_dir / "case.json")
     latest = meta.get("latest")
-    trace_job = meta.get("trace_job")
-    if trace_job is None and latest is None and meta.get("jobId"):
-        trace_job = {"id": meta["jobId"], "version": 1}
     job = None
-    if trace_job:
-        job_path = _jobs() / f"{trace_job['id']}.json"
-        try:
-            job = _read_json(job_path)
-        except FileNotFoundError:
-            job = {}
-    if trace_job and job is not None and (latest is None or job.get("status") != "ready"):
-        path = case_dir / "ingest" / f"v{trace_job['version']}" / "trace.jsonl"
-    elif latest is not None:
+    if latest is not None:
+        # The board is served from the published analysis, so its replay must be the published run's trace. A later
+        # evidence import still being processed (or one that failed) is job-scoped at GET /status/{jobId}; it must
+        # not filter the published board down to a partial or empty run.
         version = meta["versions"][meta["latest"]]
         path = case_dir / version["ingest_dir"] / "trace.jsonl"
     else:
-        path = None
+        # Nothing is published yet, so follow the initial import: report its progress and a terminal failure.
+        trace_job = meta.get("trace_job")
+        if trace_job is None and meta.get("jobId"):
+            trace_job = {"id": meta["jobId"], "version": 1}
+        if trace_job:
+            path = case_dir / "ingest" / f"v{trace_job['version']}" / "trace.jsonl"
+            try:
+                job = _read_json(_jobs() / f"{trace_job['id']}.json")
+            except FileNotFoundError:
+                job = {}
+        else:
+            path = None
     try:
         events = _trace_events(path) if path else []
     except FileNotFoundError:
         events = []
     failed = bool(job and job.get("status") == "failed")
-    if not events:
-        if latest is not None and (job is None or job.get("status") == "ready"):
-            raise ApiError(404, "not_found", "this case has no run trace")
+    if not events and latest is not None:
+        raise ApiError(404, "not_found", "this case has no run trace")
     finished = next((e for e in reversed(events) if e["type"] == "run_finished"), None)
     started = next((e for e in events if e["type"] == "run_started"), {})
     if started.get("mode") == "live":
