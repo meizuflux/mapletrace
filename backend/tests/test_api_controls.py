@@ -16,7 +16,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "examples"))
 
 
 @pytest.fixture()
@@ -27,7 +26,8 @@ def api(tmp_path, monkeypatch):
     monkeypatch.setenv("MAPLETRACE_DATA", str(tmp_path / "data"))
     for name in ("MAPLETRACE_ALLOW_UPLOADS", "MAPLETRACE_ALLOW_LIVE", "MAPLETRACE_API_TOKEN",
                  "MAPLETRACE_TRUST_PROXY", "MAPLETRACE_CHAT_RATE_LIMIT_PER_MIN",
-                 "MAPLETRACE_UPLOAD_RATE_LIMIT_PER_MIN", "MAPLETRACE_DEMO_RATE_LIMIT_PER_MIN"):
+                 "MAPLETRACE_UPLOAD_RATE_LIMIT_PER_MIN", "MAPLETRACE_DEMO_RATE_LIMIT_PER_MIN",
+                 "MAPLETRACE_AUDIT_RATE_LIMIT_PER_MIN"):
         monkeypatch.delenv(name, raising=False)
     import mapletrace_api.app as appmod
     importlib.reload(appmod)
@@ -43,7 +43,8 @@ def read_only_api(tmp_path, monkeypatch):
     monkeypatch.setenv("MAPLETRACE_READ_ONLY", "1")
     for name in ("MAPLETRACE_ALLOW_UPLOADS", "MAPLETRACE_ALLOW_LIVE", "MAPLETRACE_API_TOKEN",
                  "MAPLETRACE_TRUST_PROXY", "MAPLETRACE_CHAT_RATE_LIMIT_PER_MIN",
-                 "MAPLETRACE_UPLOAD_RATE_LIMIT_PER_MIN", "MAPLETRACE_DEMO_RATE_LIMIT_PER_MIN"):
+                 "MAPLETRACE_UPLOAD_RATE_LIMIT_PER_MIN", "MAPLETRACE_DEMO_RATE_LIMIT_PER_MIN",
+                 "MAPLETRACE_AUDIT_RATE_LIMIT_PER_MIN"):
         monkeypatch.delenv(name, raising=False)
     import mapletrace_api.app as appmod
     importlib.reload(appmod)
@@ -52,7 +53,7 @@ def read_only_api(tmp_path, monkeypatch):
 
 @pytest.fixture(scope="module")
 def sample_zip(tmp_path_factory):
-    from make_sample_case import build
+    from examples.make_sample_case import build
     return build(tmp_path_factory.mktemp("api-controls") / "case.zip")
 
 
@@ -131,7 +132,7 @@ def test_public_replay_only_gate_rejects_every_new_upload(api):
         _assert_envelope(r, 403, "uploads_disabled")
     assert "MAPLETRACE_ALLOW_UPLOADS" in r.json()["error"]["message"]
     _assert_envelope(client.post("/upload", data={"analysis_mode": "turbo"},
-                                 files={"file": ("a.zip", b"PK", "application/zip")}), 400, "bad_analysis_mode")
+                                 files={"file": ("a.zip", b"PK", "application/zip")}), 403, "uploads_disabled")
     assert not list(appmod._cases().iterdir()), "a refused upload leaves no case directory"
 
 
@@ -280,6 +281,41 @@ def test_read_only_serves_the_demo_and_recorded_answers_with_a_key(read_only_api
     _assert_envelope(client.post("/cases/kestrel-demo/chat", json={"message": "Who opened the door?"}),
                      403, "replay_only")
     assert client.get("/health").json()["policy"]["liveChat"] is False, "a key cannot re-open public billing"
+
+
+def test_committed_kestrel_snapshot_chat_replay_smoke(read_only_api, monkeypatch):
+    """Install the committed snapshot in an isolated read-only API and replay every suggested answer offline."""
+    appmod, client = read_only_api
+    for name in ("ANTHROPIC_API_KEY", "GOOGLE_API_KEY", "GEMINI_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+
+    assert client.post("/demo").json() == {"caseId": "kestrel-demo"}
+    audit = client.get("/cases/kestrel-demo/audit-chain")
+    assert audit.status_code == 200 and audit.json()["verified"] is True
+    trace = client.get("/cases/kestrel-demo/trace")
+    assert trace.status_code == 200
+    assert any(event["type"] == "run_finished" for event in trace.json()["events"])
+
+    status = client.get("/chat/status", params={"case_id": "kestrel-demo"})
+    assert status.status_code == 200
+    suggestions = status.json()["suggestions"]
+    assert len(suggestions) == 4 and all(item["recorded"] for item in suggestions)
+    archive_sha = appmod._read_json(appmod._latest_dirs("kestrel-demo")[1] / "analysis.json")["case"][
+        "source_archive_sha256"]
+    cache = appmod._case_chat_service("kestrel-demo").cache(archive_sha)
+    assert cache.mode == "replay"
+
+    for index, suggestion in enumerate(suggestions):
+        response = client.post("/cases/kestrel-demo/chat", json={"message": suggestion["question"]})
+        assert response.status_code == 200, response.text
+        result = response.json()
+        assert result["replayed"] is True
+        unknowns = result["message"]["unknowns"]
+        assert isinstance(unknowns, list)
+        assert all(isinstance(value, str) and len(value.strip()) > 1 for value in unknowns)
+        if index == 3:
+            assert unknowns, "the fourth recorded answer should retain its unknowns"
+    assert cache.stats()["misses"] == 0
 
 
 def test_local_development_keeps_the_docs_and_mutations(api):
@@ -503,7 +539,7 @@ def test_audit_chain_treats_an_analysis_db_open_error_as_a_failed_check(uploaded
     monkeypatch.setattr(appmod, "_ro", ro)
     body = _chain(client, case_id)
     assert body["verified"] is False
-    assert any(c["source"] == "analysis" and not c["ok"] and "vanished" in c["message"] for c in body["checks"])
+    assert any(c["source"] == "analysis" and not c["ok"] and "could not be" in c["message"] for c in body["checks"])
 
 
 # --------------------------------------------------------------------- finding 17: status paths

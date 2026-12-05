@@ -1,5 +1,5 @@
-import { ArrowUp, MessageSquareText } from "lucide-react";
-import { useState, type CSSProperties } from "react";
+import { ArrowUp, List, MessageSquareText } from "lucide-react";
+import { useId, useState, type CSSProperties } from "react";
 import { queueQuestion } from "./chat-handoff";
 import { useCaseChat } from "./useCaseChat";
 import "./chat-panel.css";
@@ -10,10 +10,12 @@ export function submitToChat(
   caseId: string,
   text: string,
   available: boolean,
+  live: boolean,
+  recordedSuggestion = false,
   onAsk: () => void,
 ) {
   const question = text.trim();
-  if (!question || !available) return false;
+  if (!question || !available || (!live && !recordedSuggestion)) return false;
   queueQuestion(caseId, question);
   onAsk();
   return true;
@@ -26,21 +28,38 @@ export function submitToChat(
  */
 export function AskWidget({
   caseId,
+  enabled = true,
   onAsk,
 }: {
   caseId: string;
+  enabled?: boolean;
   /** Called after the question is queued; the host navigates to the chat tab. */
   onAsk: () => void;
 }) {
-  const chat = useCaseChat(caseId);
+  const chat = useCaseChat(caseId, { enabled });
   const [draft, setDraft] = useState("");
-  const available = chat.status?.available === true;
+  const [showRecorded, setShowRecorded] = useState(false);
+  const suggestionsId = useId();
+  const available = enabled && chat.status?.available === true;
+  const freeFormEnabled = available && chat.live;
+  const replayOnly =
+    chat.status?.reason?.toLowerCase().includes("replay-only") ?? false;
   const recorded = (chat.status?.suggestions ?? []).filter(
     (s) => s.recorded || chat.live,
   );
 
-  const submit = (text: string) => {
-    if (submitToChat(caseId, text, available, onAsk)) setDraft("");
+  const submit = (text: string, recordedSuggestion = false) => {
+    if (
+      submitToChat(
+        caseId,
+        text,
+        available,
+        chat.live,
+        recordedSuggestion,
+        onAsk,
+      )
+    )
+      setDraft("");
   };
 
   return (
@@ -53,7 +72,13 @@ export function AskWidget({
       }}
     >
       {available && recorded.length > 0 && (
-        <ul className="ask-chips" aria-label="Suggested questions">
+        <ul
+          id={suggestionsId}
+          className="ask-chips"
+          aria-label="Suggested questions"
+          hidden={!chat.live && !showRecorded}
+          data-open={!chat.live && showRecorded}
+        >
           {recorded.slice(0, 3).map((s, i, all) => (
             // Nearest the box rises first.
             <li
@@ -68,7 +93,7 @@ export function AskWidget({
                 type="button"
                 className="ask-chip"
                 title={s.question}
-                onClick={() => submit(s.question)}
+                onClick={() => submit(s.question, s.recorded)}
               >
                 {s.question}
               </button>
@@ -86,20 +111,45 @@ export function AskWidget({
           value={draft}
           maxLength={1000}
           onChange={(event) => setDraft(event.target.value)}
-          disabled={!available}
+          disabled={!freeFormEnabled}
           placeholder={
-            available ? "Ask about the evidence…" : "Chat is unavailable"
+            !available
+              ? "Chat is unavailable"
+              : chat.live
+                ? "Ask about the evidence…"
+                : replayOnly
+                  ? "Live questions are disabled on this server"
+                  : "Typing needs an API key on the server"
           }
         />
+        {!chat.live && available && recorded.length > 0 && (
+          <button
+            type="button"
+            className="ask-recorded-toggle"
+            aria-label="Recorded questions"
+            aria-expanded={showRecorded}
+            aria-controls={suggestionsId}
+            onClick={() => setShowRecorded((open) => !open)}
+          >
+            <List size={16} aria-hidden="true" />
+          </button>
+        )}
         <button
           type="submit"
           className="ask-send"
           aria-label="Send question"
-          disabled={!draft.trim() || !available}
+          disabled={!draft.trim() || !freeFormEnabled}
         >
           <ArrowUp size={15} />
         </button>
       </div>
+      {available && !chat.live && (
+        <p className="ask-note">
+          {replayOnly
+            ? "Replay-only: choose a recorded question to hear its answer."
+            : "Only recorded answers are available without a server API key."}
+        </p>
+      )}
     </form>
   );
 }

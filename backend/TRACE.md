@@ -20,6 +20,11 @@ included in the demo snapshot.
 works while the job runs (the case directory exists from the upload onwards) and returns a 404 `not_found` error
 when the case has no trace.
 
+When a case already has a published analysis, the endpoint serves that analysis's trace, so the replay always
+matches the board. A later evidence import that is still processing or has failed does not replace it; that
+attempt's progress and terminal failure are job-scoped at `GET /status/{jobId}`. Before the first analysis is
+published the endpoint follows the initial import, reporting its progress and a terminal failure.
+
 ### TraceEvent
 
 Common fields: `seq` (1-based, increasing), `tMs` (milliseconds since the run started on the *replay clock*,
