@@ -62,7 +62,9 @@ Browser history and direct links work; Caddy falls back to the app for these rou
 
 TanStack Query loads cases and polls job status. UI components never import fixtures.
 
-## Not done yet
+## Future roadmap
 
-- A timeline view of `timeline`; the board's `changes` and `overrides` are not shown.
-- Investigator overrides and adding evidence to a case (`POST /cases/{caseId}/overrides`, `POST /cases/{caseId}/evidence`) have no UI.
+Planned next steps that build on the current board, insights and audit views:
+
+- **Timeline view:** a dedicated timeline over `timeline`, also surfacing the board's `changes` and `overrides` data.
+- **Investigator controls:** UI for investigator overrides and for adding evidence to a case (`POST /cases/{caseId}/overrides`, `POST /cases/{caseId}/evidence`), using the backend endpoints behind them.

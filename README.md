@@ -31,6 +31,14 @@
   <a href="#docs">Docs</a>
 </p>
 
+<p align="center">
+  57 files &middot; 5,630 records &middot; 14 kinds of evidence &middot; every claim cites its source file and row
+</p>
+
+<p align="center">
+  React/TypeScript frontend &middot; FastAPI/Python backend &middot; SQLite &middot; classical ML &middot; optional AI agent
+</p>
+
 > [!NOTE]
 > MapleTrace is a portfolio showcase built at HackPrinceton Fall 2026. All case data is fictional. The public site offers a read-only replay of the Kestrel case with recorded chat answers and access to the cited evidence. See the [deployment notes](scripts/README.md).
 
@@ -267,7 +275,7 @@ Every person, company, phone number (555-01xx), licence plate, address, domain (
 
 ## HackPrinceton Fall 2026
 
-MapleTrace was built at [HackPrinceton](https://www.hackprinceton.com/) Fall 2026.
+MapleTrace was originally built at [HackPrinceton](https://www.hackprinceton.com/) Fall 2026 and is now presented as a portfolio project.
 
 **Team**
 
@@ -278,4 +286,4 @@ MapleTrace was built at [HackPrinceton](https://www.hackprinceton.com/) Fall 202
 
 ## License
 
-No license has been chosen yet, so all rights are reserved by the authors by default.
+This project is licensed under the MIT License — see [LICENSE](LICENSE).
