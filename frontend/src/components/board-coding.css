@@ -309,6 +309,17 @@
     animation: none;
   }
 }
+@media (max-width: 540px) {
+  /* Two nowrap columns (~300px of labels) exceed the popover's max-width at
+     phone widths and spilled outside its border. Stack to one column and
+     scroll the popover itself when it is taller than the board allows. */
+  .board-legend-body {
+    grid-template-columns: auto;
+    max-width: calc(100vw - var(--board-inset) * 2);
+    max-height: calc(100dvh - 172px);
+    overflow-y: auto;
+  }
+}
 .legend-card,
 .legend-question {
   display: grid;

@@ -937,8 +937,32 @@
   }
 }
 @media (max-width: 520px) {
+  /* Mono IDs and citation buttons are nowrap single tokens; at phone width
+     the card is ~240px of text measure, so let those tokens breakwrap
+     inside their card instead of widening it. */
+  .item-id,
+  .signal-method {
+    overflow-wrap: anywhere;
+  }
+  .insight-citations button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  /* The 380px flex basis assumed a wide card; stack reason above citations. */
+  .reason-list li > span {
+    flex-basis: 100%;
+  }
   .question-card {
     grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  .evidence-item,
+  .evidence-row,
+  .inference-card {
+    padding: 12px 14px;
+  }
+  .explanation-block {
+    padding: 14px;
   }
   .question-rank {
     display: none;

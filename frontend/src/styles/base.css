@@ -64,9 +64,18 @@ p {
 }
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
   color: inherit;
+}
+/* Form controls carry an intrinsic minimum width (~20ch for inputs); as flex
+   items that automatic minimum can force a toolbar wider than a phone screen.
+   Let sized controls keep their width, but allow flex items to shrink. */
+input,
+textarea,
+select {
+  min-width: 0;
 }
 button,
 a,

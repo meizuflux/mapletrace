@@ -11,6 +11,9 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  /* Flex item of the content panel: keep the panel (and the table/line
+     scrollers inside it) at panel width on narrow screens. */
+  min-width: 0;
   height: 100%;
   color: var(--text);
   background: var(--surface);
@@ -91,6 +94,7 @@
 .raw-search input,
 .records-search input {
   width: 100%;
+  min-width: 0;
   border: 0;
   outline: 0;
   background: transparent;
@@ -700,5 +704,25 @@
   }
   .raw-viewer-facts {
     gap: 4px 14px;
+  }
+  .raw-evidence-heading,
+  .records-heading {
+    padding-inline: 14px;
+  }
+  .raw-window-bar {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding-left: 14px;
+  }
+}
+@media (max-width: 640px) {
+  /* "Download original" (~150px, nowrap via .button) squeezed the file
+     title to ~96px at 390px. Let the title take a full row and the download
+     drop under it, aligned with the title text (icon 18px + gap 10px). */
+  .raw-viewer-title > div {
+    flex-basis: 160px;
+  }
+  .raw-download {
+    margin-left: 28px;
   }
 }

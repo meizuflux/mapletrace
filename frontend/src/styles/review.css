@@ -355,6 +355,20 @@
     box-shadow: none;
   }
 }
+@media (max-width: 540px) {
+  /* The stacked dock is only viewport-minus-toolbar wide (~322px at 390px),
+     narrower than its four nowrap tabs. Scroll the tab row inside the dock
+     instead of clipping the last tabs under the dock's overflow:hidden. */
+  .analysis-tabs {
+    overflow-x: auto;
+    gap: 12px;
+    padding-inline: 12px;
+    scrollbar-width: thin;
+  }
+  .analysis-tabs button {
+    flex: 0 0 auto;
+  }
+}
 .inspector-structured p {
   margin: 0 0 12px;
   color: #c3cdd8;
