@@ -20,7 +20,7 @@ export function FailedRun({
       <h2>Analysis failed</h2>
       <p>
         {message ??
-          "The case service stopped before it produced an evidence board. Nothing partial is shown because a case is only published after its run finishes."}
+          "Something stopped before this analysis finished, so there is no board to show yet. We only show a board once an analysis has completed, so nothing half-finished is shown here."}
       </p>
       <div className="center-state-actions">
         {onRetry && (

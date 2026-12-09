@@ -17,7 +17,6 @@ import {
   feedRows,
   formatCost,
   formatDuration,
-  formatSpeed,
   formatTokens,
   phaseOrder,
   speeds,
@@ -28,26 +27,21 @@ import "./replay.css";
 const FEED_LIMIT = 60;
 
 function timingLabel(replay: ReplayState) {
-  if (!replay.timing) return "timing unavailable";
-  if (replay.timing === "live") return "live timing";
-  if (replay.timing === "estimated") return "estimated (from token counts)";
+  if (!replay.timing) return "unavailable";
+  if (replay.timing === "live") return "live";
+  if (replay.timing === "estimated") return "estimated";
   return "recorded";
 }
-
-const phaseLabel = (pace: Pace) =>
-  phaseOrder.find((x) => x.id === pace.phase)?.label ?? pace.phase;
 
 /** States plainly when the replay runs slower or faster than the chosen speed. */
 function paceNote(pace: Pace | undefined, speed: number): string {
   if (!pace)
     return speed > 1
-      ? "Model waits are shortened; every event is shown"
-      : "Recorded waits shown in full";
+      ? "Long waits for the AI model are shortened, but every step is still shown"
+      : "Waits are shown exactly as they happened in the recording";
   if (pace.kind === "slowed")
-    return pace.speed >= 0.1
-      ? `${phaseLabel(pace)} shown at ${formatSpeed(pace.speed)} so each step is visible`
-      : `${phaseLabel(pace)} took ${Math.round(pace.realMs)} ms; slowed so each step is visible`;
-  return `Skipping model wait: ${Math.round(pace.realMs / 1000)} s of waiting shown at ${formatSpeed(pace.realMs / pace.wallMs)}`;
+    return "This step was very fast in the recording, so we slow it down so you can follow it";
+  return "The recording waits on the AI model here — we skip ahead so you don't have to wait.";
 }
 
 /** Floating run panel on the mind map: phases, counters, cost and an event feed. */
@@ -117,13 +111,13 @@ export function ReplayHud({
 
   const feed = feedRows(replay.shown, FEED_LIMIT);
   const counters: Array<[string, number]> = [
-    ["Files", p.filesParsed || p.filesHashed],
-    ["Records", p.records],
-    ["Entities", p.entities],
-    ["ML signals", p.mlSignals],
-    ["LLM calls", p.llmCalls],
-    ["Tool calls", p.toolCalls],
-    ["Agent insights", p.insights],
+    ["Files checked", p.filesParsed || p.filesHashed],
+    ["Records read", p.records],
+    ["People & devices found", p.entities],
+    ["Pattern clues (ML)", p.mlSignals],
+    ["AI model calls", p.llmCalls],
+    ["Searches made", p.toolCalls],
+    ["AI suggestions", p.insights],
   ];
   const recordTypes = Object.entries(p.recordTypes).sort((a, b) => b[1] - a[1]);
   const percent = replay.endMs
@@ -162,7 +156,7 @@ export function ReplayHud({
           <strong>Analysis failed</strong>
           <p>
             {replay.failureMessage ??
-              "The latest analysis failed before it finished. Any board shown is from the last published run; the event feed below is partial."}
+              "This analysis didn't finish. Any board you can see is from the previous completed run, and the activity list below only goes part of the way through."}
           </p>
           <a
             href="/projects"
@@ -190,25 +184,34 @@ export function ReplayHud({
           Running now · {formatDuration(replay.clockMs)} elapsed
         </p>
       ) : replay.loading && !replay.timing ? (
-        <p className="replay-clock">Loading run trace…</p>
+        <p className="replay-clock">Loading the run…</p>
       ) : !replay.timing ? (
-        <p className="replay-clock">Run timing is unavailable.</p>
+        <p className="replay-clock">Timing for this run isn't available.</p>
       ) : (
         <>
           <p className="replay-clock">
-            Run {formatDuration(replay.endMs)} ·{" "}
-            {replay.finished ? "finished" : `playing at ${replay.speed}×`}
-            <br />
-            {!replay.finished && (
-              <em className="replay-slowed" data-pace={replay.pace?.kind}>
-                {paceNote(replay.pace, replay.speed)}
-                <br />
-              </em>
+            {replay.finished ? (
+              <>
+                Finished —{" "}
+                {replay.timing === "recorded" ? "the recorded run" : "the run"}{" "}
+                lasted {formatDuration(replay.endMs)}
+              </>
+            ) : (
+              <>
+                Playing back{" "}
+                {replay.timing === "recorded" ? "the recorded run" : "the run"}{" "}
+                — {formatDuration(replay.clockMs)} of{" "}
+                {formatDuration(replay.endMs)}
+              </>
             )}
-            <span>
-              Replay clock {formatDuration(replay.clockMs)} · watched for{" "}
-              {formatDuration(replay.wallMs)}
-            </span>
+            {!replay.finished && (
+              <>
+                <br />
+                <em className="replay-slowed" data-pace={replay.pace?.kind}>
+                  {paceNote(replay.pace, replay.speed)}
+                </em>
+              </>
+            )}
           </p>
           <div
             className="replay-bar"
@@ -289,7 +292,7 @@ export function ReplayHud({
             <dd>
               <CountUp
                 value={value}
-                duration={name === "Agent insights" ? 700 : 350}
+                duration={name === "AI suggestions" ? 700 : 350}
               />
             </dd>
           </div>
@@ -301,9 +304,10 @@ export function ReplayHud({
         </p>
       )}
 
-      <div className="replay-cost" aria-label="Model usage">
+      <div className="replay-cost" aria-label="Model cost of this recording">
         <span>
-          {formatTokens(p.inputTokens)} in · {formatTokens(p.outputTokens)} out
+          Model cost of this recording · {formatTokens(p.inputTokens)} in ·{" "}
+          {formatTokens(p.outputTokens)} out
         </span>
         <strong>{formatCost(p.costUsd)}</strong>
       </div>
