@@ -410,6 +410,7 @@
 .micro-source-list dt {
   font-family: "IBM Plex Mono", monospace;
   font-size: 11px;
+  overflow-wrap: anywhere;
   color: var(--brand-text);
 }
 
@@ -481,6 +482,8 @@
   grid-area: detail;
   font-family: "IBM Plex Mono", monospace;
   font-size: 11.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
   color: #8fa0b2;
 }
 
@@ -513,6 +516,39 @@
   max-width: 62ch;
   font-size: 15px;
   line-height: 1.65;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.kestrel-stats {
+  margin: 28px 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+
+.kestrel-stat {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.kestrel-stat-value {
+  font-size: 26px;
+  font-weight: 550;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.kestrel-stat-label {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
   color: var(--muted);
   text-wrap: pretty;
 }
@@ -645,6 +681,28 @@
 }
 
 @media (max-width: 560px) {
+  /* Let each hero phrase wrap instead of forcing one line past the screen. */
+  .hero-line {
+    white-space: normal;
+  }
+  .landing-nav-inner {
+    gap: 16px;
+    padding-inline: 16px;
+  }
+  .landing-main,
+  .landing-footer-inner {
+    padding-inline: 16px;
+  }
+  .kestrel-panel {
+    padding: 20px;
+  }
+  .kestrel-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+  }
+  .micro-sources {
+    padding: 16px 14px 18px;
+  }
   .micro-pinboard-canvas {
     flex-direction: column;
     align-items: stretch;
@@ -693,8 +751,3 @@
   }
 }
 
-@media (max-width: 359px) {
-  .hero-line {
-    white-space: normal;
-  }
-}
