@@ -55,15 +55,25 @@ describe("WorkspaceRoute recovery navigation", () => {
     const errorHtml = renderRoute({ error: new Error("Service down") });
     expect(errorHtml).toContain("Workspace navigation");
     expect(errorHtml).toContain("Couldn’t load the case");
+    expect(errorHtml).toContain(
+      "Something went wrong while loading this case — try again, or go",
+    );
+    expect(errorHtml).toContain("Service down");
     expect(errorHtml).toContain("Back to projects");
 
     const notFoundHtml = renderRoute({ notFound: true });
     expect(notFoundHtml).toContain("Workspace navigation");
     expect(notFoundHtml).toContain("Case not found");
+    expect(notFoundHtml).toContain(
+      "This case doesn’t exist or may have been removed — go home to open the demo case, or go back to your projects.",
+    );
 
     const missingRouteHtml = renderRoute({ route: { kind: "not-found" } });
     expect(missingRouteHtml).toContain("Workspace navigation");
     expect(missingRouteHtml).toContain("Page not found");
+    expect(missingRouteHtml).toContain(
+      "This page doesn’t exist — go home to open the demo case.",
+    );
   });
 
   it("offers Back to projects when a case is still being analysed without a trace", () => {

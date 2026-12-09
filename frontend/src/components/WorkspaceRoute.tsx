@@ -58,6 +58,11 @@ export function WorkspaceRoute({
             <h2>
               {route.kind === "not-found" ? "Page not found" : "Case not found"}
             </h2>
+            <p>
+              {route.kind === "not-found"
+                ? "This page doesn’t exist — go home to open the demo case."
+                : "This case doesn’t exist or may have been removed — go home to open the demo case, or go back to your projects."}
+            </p>
             <button
               className="button button-primary"
               onClick={() => navigate("/")}
@@ -73,6 +78,10 @@ export function WorkspaceRoute({
         ) : error && !notReady ? (
           <div className="center-state">
             <h2>Couldn’t load the case</h2>
+            <p>
+              Something went wrong while loading this case — try again, or go
+              back to your projects.
+            </p>
             <p>{error.message}</p>
             <div className="center-state-actions">
               <button className="button button-primary" onClick={onRetry}>
