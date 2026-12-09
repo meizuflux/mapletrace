@@ -1,0 +1,114 @@
+/*
+ * First-run "Start here" strip on the board canvas.
+ * Placement: top-centre of the visible board, below the board toolbar and
+ * below the centred Story / Full graph switch, centred in the same span the
+ * switch uses (`100% - --dock-offset`) so it never slides under the review
+ * dock. It sits above the bottom strip entirely, so it cannot cover the
+ * minimap, zoom controls, Key, or the Ask box (which spans one row above
+ * the minimap at very narrow widths). No entrance animation: appearing is
+ * instant, and the only transition is the switch's own left slide when the
+ * dock opens or closes.
+ */
+.first-run-hint {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--topbar-clearance-y, 68px) + 48px);
+  left: calc((100% - var(--dock-offset, 0px)) / 2);
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - var(--dock-offset, 0px) - 32px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--chrome-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  transition: left 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.first-run-hint-title {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.first-run-hint-steps {
+  counter-reset: first-run-step;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.first-run-hint-steps li::before {
+  counter-increment: first-run-step;
+  content: counter(first-run-step) ".";
+  margin-right: 5px;
+  color: var(--brand-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.first-run-hint-dismiss {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+}
+.first-run-hint-dismiss:hover {
+  color: var(--text);
+  background: #ffffff0d;
+}
+
+/* Where the view switch drops a row (story-board.css), the hint drops with
+   it so the two never overlap: switch bottom is clearance + 82px there. */
+@media (max-width: 700px) {
+  .first-run-hint {
+    top: calc(var(--topbar-clearance-y, 68px) + 92px);
+  }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .case-board-panel:has(.replay-chip) .first-run-hint {
+    top: calc(var(--topbar-clearance-y, 68px) + 92px);
+  }
+}
+@media (min-width: 901px) and (max-width: 1200px) {
+  .case-board-panel:has(.replay-chip):has(.review-dock.is-open)
+    .first-run-hint {
+    top: calc(var(--topbar-clearance-y, 68px) + 92px);
+  }
+}
+.case-workspace:has(.case-toolbar[data-expanded="true"]):has(
+    .replay-chip,
+    .replay-hud
+  )
+  .first-run-hint {
+  top: calc(var(--topbar-clearance-y, 68px) + 92px);
+}
+
+/* Very narrow boards: the top bar wraps (clearance grows with it, set by
+   CaseWorkspace), steps wrap onto centred lines, and the strip stays at
+   the top — clear of the Ask box and dock below/on the right. */
+@media (max-width: 540px) {
+  .first-run-hint {
+    padding: 8px 8px 8px 12px;
+    text-align: center;
+  }
+  .first-run-hint-steps {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first-run-hint {
+    transition: none;
+  }
+}

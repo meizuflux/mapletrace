@@ -64,6 +64,7 @@ import {
   threadDash,
 } from "./board-colors";
 import { BoardLegend } from "./BoardLegend";
+import { FirstRunHint } from "./FirstRunHint";
 import { formatCaseSubtitle } from "./presentation";
 import {
   getFocusFitOptions,
@@ -1090,7 +1091,7 @@ function BoardCanvas({
                       nextSearchIndex(index, matchingNodes.length, e.shiftKey),
                     );
                   }}
-                  placeholder="Find a pin…"
+                  placeholder="Find evidence…"
                 />
                 {search && (
                   <button
@@ -1211,7 +1212,7 @@ function BoardCanvas({
             {search.trim() && (
               <div className="search-feedback" role="status">
                 {matchingNodes.length
-                  ? `${matchingNodes.length} matching pin${matchingNodes.length === 1 ? "" : "s"}. Other pins are dimmed.`
+                  ? `${matchingNodes.length} matching card${matchingNodes.length === 1 ? "" : "s"}. Other cards are dimmed.`
                   : "No matching evidence. Try a name, device, or location."}
                 {hiddenMatches.length > 0 && (
                   <>
@@ -1236,6 +1237,12 @@ function BoardCanvas({
               nodes={data.nodes}
               edges={data.edges}
               yield={dockMode !== "closed"}
+            />
+            {/* First-run orientation: hidden while a replay is growing, and
+                dismissal returns focus to the board search input. */}
+            <FirstRunHint
+              hidden={growing}
+              onDismiss={() => searchRef.current?.focus()}
             />
           </div>
         </div>

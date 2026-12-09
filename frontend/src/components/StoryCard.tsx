@@ -405,10 +405,12 @@ export const StoryGroupNode = memo(function StoryGroupNode({
           <span className="story-card-title">{data.title}</span>
           <span className="story-card-meta">
             {open
-              ? `All ${data.total} on the board · fold back`
+              ? `All ${data.total} on the board · `
               : shown
-                ? `${data.hidden} hidden, ${shown} on the board · show`
-                : `${data.total} cards · show`}
+                ? `${data.hidden} hidden, ${shown} on the board · `
+                : `${data.total} cards · `}
+            {/* The action word carries the affordance; the counts stay exact. */}
+            <strong>{open ? "fold back" : "show"}</strong>
             {data.matches
               ? ` · ${data.matches} match${data.matches === 1 ? "" : "es"}`
               : ""}
