@@ -11,12 +11,10 @@ CASE_TITLE = "Theft of AX-9 'Kestrel' engineering sample ES-0007"
 CASE_AS_OF = lt("2026-10-22 18:00")
 ORG = "Aurion Compute, Inc."
 DOMAIN = "aurion-compute.example"
-SITE_ADDRESS = "Aurion Park, Building E, 3100 Aurion Parkway, Santa Clara, CA 95054"
 AGENCY = "South Bay Regional Police Department (SBRPD)"
 LAB = "South Bay Regional Forensic Laboratory"
 INSURER = "Lattice Specialty Insurance Co."
 FRONT_COMPANY = "Pacific Harbor Advisory LLC"
-SPONSOR_COMPANY = "Sundao Microelectronics (Shenzhen) Co., Ltd."
 COMPETITOR = "Corvid Systems"
 
 # truth_status vocabulary: perpetrator | unwitting_facilitator | cleared | witness | investigator | uninvolved

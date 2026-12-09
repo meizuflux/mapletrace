@@ -22,11 +22,9 @@ def write_visitors(out: Out, reg: Registry):
                  "HK", "MX", "BR"]
     rows = []
     d = lt("2026-10-01 00:00")
-    n = 0
     while d <= lt("2026-10-19 00:00"):
         if d.weekday() < 5:
             for _ in range(r.randint(1, 4)):
-                n += 1
                 tin = d + timedelta(hours=8, minutes=r.randint(30, 480))
                 tout = tin + timedelta(minutes=r.randint(30, 180))
                 name = f"{r.choice(FIRST)} {r.choice(LAST)}"
