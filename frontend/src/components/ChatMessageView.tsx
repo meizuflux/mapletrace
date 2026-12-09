@@ -146,13 +146,11 @@ function AssistantMessage({
   entry,
   sourceIds,
   onOpenSource,
-  compact,
   onPlaying,
 }: {
   entry: ChatEntry;
   sourceIds: ReadonlySet<string>;
   onOpenSource: (sourceId: string) => void;
-  compact: boolean;
   onPlaying?: (playing: boolean) => void;
 }) {
   const citations = entry.citations ?? [];
@@ -282,7 +280,7 @@ function AssistantMessage({
       {done && !structured && citations.length > 0 && (
         <div className="chat-cites">{citations.map((_, i) => chip(i))}</div>
       )}
-      {done && !compact && citations.length > 0 && (
+      {done && citations.length > 0 && (
         // Collapsed: each observation already carries its citation chips; the full excerpts are one click away.
         <details className="chat-section chat-excerpts">
           <summary>
@@ -300,18 +298,16 @@ function AssistantMessage({
   );
 }
 
-/** One chat turn. `compact` (the board widget) shows citation chips only; the page also lists excerpts. */
+/** One chat turn. */
 export function ChatMessageView({
   entry,
   sourceIds,
   onOpenSource,
-  compact = false,
   onPlaying,
 }: {
   entry: ChatEntry;
   sourceIds: ReadonlySet<string>;
   onOpenSource: (sourceId: string) => void;
-  compact?: boolean;
   /** Reported by an answer while its steps and text are still playing. */
   onPlaying?: (playing: boolean) => void;
 }) {
@@ -328,7 +324,6 @@ export function ChatMessageView({
       entry={entry}
       sourceIds={sourceIds}
       onOpenSource={onOpenSource}
-      compact={compact}
       onPlaying={onPlaying}
     />
   );

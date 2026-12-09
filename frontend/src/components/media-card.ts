@@ -2,11 +2,6 @@ import type { MediaInfo } from "../api/types";
 
 /** Presentation helpers for photo and video cards; they never create case facts. */
 
-export const MEDIA_FRAME = {
-  photo: { width: 230, height: 173 },
-  video: { width: 230, height: 130 },
-} as const;
-
 export function mediaKindLabel(kind: MediaInfo["kind"]): "CCTV" | "Photo" {
   return kind === "video" ? "CCTV" : "Photo";
 }

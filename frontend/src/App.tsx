@@ -21,18 +21,13 @@ import { UploadModal } from "./onboarding/UploadModal";
 import { caseOpenFailure, loadDemoCase } from "./onboarding/demo-open";
 import { useCaseUpload } from "./onboarding/useCaseUpload";
 import { replayRequested, requestReplay } from "./replay/intent";
-import { casePath, useRouter, type AppRoute } from "./routing";
+import { casePath, useRouter } from "./routing";
 
 const WorkspaceRoute = lazy(() =>
   import("./components/WorkspaceRoute").then((module) => ({
     default: module.WorkspaceRoute,
   })),
 );
-
-/** Only active case routes fetch GET /case; landing and project routes must not. */
-export function shouldFetchCase(kind: AppRoute["kind"]): boolean {
-  return kind === "case";
-}
 
 export default function App() {
   const { route, navigate } = useRouter();
@@ -65,7 +60,7 @@ export default function App() {
   const caseQuery = useQuery({
     queryKey: ["case", routeCaseId ?? "latest"],
     queryFn: () => api.getCase(routeCaseId),
-    enabled: shouldFetchCase(route.kind),
+    enabled: route.kind === "case",
     retry: (count, error) => shouldRetryLoad(count, error),
     retryDelay: loadRetryDelay,
     // A case opened while its import still runs becomes loadable when it finishes.
@@ -168,7 +163,6 @@ export default function App() {
         onDemo={() => void openCase()}
         opening={openingCase}
         error={demoError}
-        caseData={caseQuery.data}
       />
     );
   return (

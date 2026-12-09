@@ -1,6 +1,5 @@
 import { AlertTriangle, ArrowRight, Lock } from "lucide-react";
 import { api } from "../api/client";
-import type { CaseData } from "../api/types";
 import { BrandMark } from "../components/BrandMark";
 import { UPLOADS_ENABLED, UPLOADS_OFF_REASON } from "../config";
 import "./landing-page.css";
@@ -12,7 +11,6 @@ interface LandingPageProps {
   onDemo?: () => void;
   opening?: boolean;
   error?: string;
-  caseData?: CaseData;
 }
 
 /*
