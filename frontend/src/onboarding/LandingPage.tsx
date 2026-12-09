@@ -24,20 +24,33 @@ interface LandingPageProps {
 
 const PIPELINE_STEPS = [
   {
-    title: "Verify and ingest",
-    body: "Files are hashed against the manifest and kept as read-only copies. Every row, line or page becomes a record with its locator, a UTC time and a flag for any time-zone assumption.",
-    detail: "SHA-256 · manifest check · read-only copies",
+    title: "Check the files are intact",
+    body: "Each file gets a fingerprint: a hash, a short code made from its contents. Change one byte and the code changes, so tampering can't hide. We work on read-only copies. Every row, line or page becomes a record pointing back to its source, with times put on one shared clock (UTC) and any guess flagged.",
+    detail: "Hash checked against the manifest · originals read-only",
   },
   {
-    title: "Connect and reason",
-    body: "Rules find key events, contradictions and gaps. Classical ML adds leads, and an optional AI agent proposes cited insights; model output never changes the findings.",
-    detail: "rules · classical ML · agent",
+    title: "Find the connections",
+    body: "Fixed rules (no AI needed) look for key events, records that disagree, and gaps in the story. Simple pattern-finding — classical ML, trained only on this case — adds hunches to check, labelled as leads, never findings. An optional AI assistant can suggest more ideas, but only with sources attached, and it can't change the findings above.",
+    detail: "Rules · simple pattern-finding · optional AI",
   },
   {
-    title: "Inspect and defend",
-    body: "Every card, thread and insight opens the file, row or line it came from. Contradictions list possible explanations, not a verdict, and the audit chain can be re-verified.",
-    detail: "citations resolve · hashes match · audit chain",
+    title: "Check it yourself",
+    body: "Click any card or link to land on the original file, row or line it came from. When records disagree, MapleTrace lists several possible explanations — never one verdict — and flags open questions as things to check, not proof. You can re-run the checks to confirm nothing was altered.",
+    detail: "Every card opens its source · checks can be re-run",
   },
+];
+
+/*
+ * Kestrel counts, from README.md and cases/kestrel/: 57 files in the archive,
+ * 5,630 records read from them (the demo snapshot's count; README rounds it to
+ * "about 5,600"), all 56 hashes listed in MANIFEST.csv match, across the 14
+ * evidence kinds in cases/kestrel/README.md.
+ */
+const KESTREL_STATS = [
+  { value: "57", label: "files in the archive" },
+  { value: "5,630", label: "records read from them" },
+  { value: "56 of 56", label: "manifest fingerprint checks match" },
+  { value: "14", label: "kinds of evidence" },
 ];
 
 export function LandingPage({
@@ -120,9 +133,10 @@ export function LandingPage({
                 <span className="hero-line">Reasoning, defensible.</span>
               </h1>
               <p className="landing-hero-lead">
-                MapleTrace turns a case archive of logs, phone extractions,
-                photos, CCTV and statements into an evidence board. Every card
-                and thread opens the file and line it came from.
+                MapleTrace turns a ZIP of case evidence — badge logs, phone
+                records, photos, camera footage and statements — into one
+                evidence board. Every card and link opens the exact file, row
+                or line it came from. You never have to take a claim on trust.
               </p>
 
               <div className="landing-hero-ctas">
@@ -238,9 +252,11 @@ export function LandingPage({
               How a case becomes a board
             </h2>
             <p className="landing-section-desc">
-              Ingestion and reasoning are deterministic until the optional AI
-              layer, which only adds cited leads. Every step is written to a
-              hash-chained audit log.
+              The core steps are deterministic — they run the same way every
+              time, and need no AI key. An optional AI step can add extra
+              ideas afterwards, but only with sources attached, and it can't
+              change the findings. Each step is recorded in a log that would
+              expose any later change.
             </p>
             {api.mode === "mock" && (
               <p className="landing-mock-note">
@@ -277,6 +293,14 @@ export function LandingPage({
                 The archive holds badge and access logs, call records, location
                 history, CCTV, interviews and lab reports.
               </p>
+              <dl className="kestrel-stats">
+                {KESTREL_STATS.map((stat) => (
+                  <div key={stat.label} className="kestrel-stat">
+                    <dt className="kestrel-stat-value">{stat.value}</dt>
+                    <dd className="kestrel-stat-label">{stat.label}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
             <aside className="kestrel-note" aria-label="About the demo">

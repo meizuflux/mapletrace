@@ -49,3 +49,42 @@ describe("landing demo recovery", () => {
     expect(html).toContain("mock adapter");
   });
 });
+
+describe("landing copy", () => {
+  it("leads with a plain explanation a cold reader can skim", () => {
+    const html = render();
+    expect(html).toContain("turns a ZIP of case evidence");
+    expect(html).toContain("You never have to take a claim on trust.");
+  });
+
+  it("explains the pipeline in plain words, with the AI limits kept", () => {
+    const html = render();
+    expect(html).toContain("Check the files are intact");
+    expect(html).toContain("Change one byte and the code changes");
+    expect(html).toContain("trained only on this case");
+    expect(html).toContain("labelled as leads, never findings");
+    // Static markup escapes the apostrophe, so match either side of it.
+    expect(html).toContain("change the findings above");
+    expect(html).toContain("deterministic — they run the same way every");
+    expect(html).not.toContain("deterministic until the optional AI");
+    expect(html).not.toContain("SHA-256 · manifest check");
+  });
+
+  it("shows the verified Kestrel numbers", () => {
+    const html = render();
+    expect(html).toContain("57");
+    expect(html).toContain("files in the archive");
+    expect(html).toContain("5,630");
+    expect(html).toContain("records read from them");
+    expect(html).toContain("56 of 56");
+    expect(html).toContain("manifest fingerprint checks match");
+    expect(html).toContain("kinds of evidence");
+  });
+
+  it("keeps the hero citations and the fictional-case disclosure", () => {
+    const html = render();
+    expect(html).toContain("EV-090 · line 14");
+    expect(html).toContain("EV-070 · BDG-000614");
+    expect(html).toContain("Fictional case.");
+  });
+});
