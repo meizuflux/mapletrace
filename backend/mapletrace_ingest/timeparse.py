@@ -329,7 +329,6 @@ class HumanTimeResolver:
                     local += timedelta(days=1)
                 if local.date() != d:
                     flags.append("date_rolled_overnight")
-                if local.date() != d:
                     self.current_date = local.date()
                 self.last_dt = local
                 flags.append("tz_assumed")

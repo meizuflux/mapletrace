@@ -13,14 +13,12 @@ export function ChatThread({
   chat,
   sourceIds,
   onOpenSource,
-  compact = false,
   busy = false,
   onPlaying,
 }: {
   chat: CaseChat;
   sourceIds: readonly string[];
   onOpenSource: (sourceId: string) => void;
-  compact?: boolean;
   /** A request is out or an answer is still playing: suggestions wait. */
   busy?: boolean;
   onPlaying?: (playing: boolean) => void;
@@ -132,7 +130,6 @@ export function ChatThread({
             entry={message}
             sourceIds={sources}
             onOpenSource={onOpenSource}
-            compact={compact}
             onPlaying={onPlaying}
           />
         ))}
@@ -211,7 +208,6 @@ export function ChatPanel({
         available={chat.status?.available === true}
         pending={chat.pending}
         holding={playing}
-        replayOnly={chat.status?.reason?.toLowerCase().includes("replay-only")}
         onAsk={chat.ask}
         onCancel={chat.cancel}
       />

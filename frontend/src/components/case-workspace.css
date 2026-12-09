@@ -1,6 +1,5 @@
 .case-workspace {
   --topbar-clearance-y: 68px;
-  --topbar-height: 52px;
   --toolbar-clearance: 80px;
   position: relative;
   height: 100dvh;
@@ -61,9 +60,6 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-}
-.case-toolbar-caption[hidden] {
-  display: none;
 }
 .case-toolbar-caption .brand-mark {
   flex-shrink: 0;
@@ -171,7 +167,6 @@
     left: var(--toolbar-left);
   }
   .case-content-panel {
-    left: var(--toolbar-clearance);
     right: 10px;
     bottom: 10px;
   }

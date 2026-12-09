@@ -83,11 +83,9 @@
   align-items: center;
   gap: 5px;
   padding: 4px 6px;
-  border: 0;
   background: transparent;
   color: var(--brand);
   font-size: 11px;
-  cursor: pointer;
 }
 
 /* ---------------------------------------------------------------- suggestions */
@@ -116,7 +114,6 @@
   font-size: 12.5px;
   line-height: 1.45;
   text-align: left;
-  cursor: pointer;
   transition:
     border-color 0.15s ease-out,
     background-color 0.15s ease-out;
@@ -349,7 +346,6 @@
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  cursor: pointer;
   transition:
     border-color 0.15s ease-out,
     background-color 0.15s ease-out,
@@ -427,7 +423,6 @@
   outline: 0;
   background: transparent;
   color: #d1dde9;
-  font: inherit;
   font-size: 13px;
   line-height: 1.5;
   caret-color: var(--brand);
@@ -450,7 +445,6 @@
   background: #223446;
   color: #afdbfb;
   font-size: 11px;
-  cursor: pointer;
 }
 .chat-send:disabled {
   opacity: 0.45;
@@ -537,16 +531,10 @@
   background: transparent;
   color: var(--muted);
   font-size: 11px;
-  cursor: pointer;
 }
 @keyframes chat-step-in {
   from {
     opacity: 0;
     transform: translateY(3px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .chat-step {
-    animation: none;
   }
 }

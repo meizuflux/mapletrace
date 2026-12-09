@@ -30,8 +30,7 @@ export function analysisCount(data: CaseData, tab: Tab) {
 
 /**
  * One labelled entry per kind of analysis, each opening the review dock on the
- * tab it names. On the board the entries toggle the dock (pressing the open
- * one closes it); elsewhere they return to the board with that tab open.
+ * tab it names. The entries toggle the dock (pressing the open one closes it).
  */
 export function AnalysisEntries({
   data,
@@ -39,27 +38,23 @@ export function AnalysisEntries({
   onOpen,
 }: {
   data: CaseData;
-  /**
-   * The tab shown in the dock, or null when it shows no analysis. Leave
-   * undefined outside the board, where the entries navigate instead of toggle.
-   */
-  active?: Tab | null;
+  /** The tab shown in the dock, or null when it shows no analysis. */
+  active: Tab | null;
   onOpen: (tab: Tab) => void;
 }) {
-  const toggles = active !== undefined;
   return (
     <div className="analysis-entries" role="group" aria-label="Case analysis">
       {analysisEntries.map(({ id, label, noun, icon: Icon }) => {
         const count = analysisCount(data, id);
-        const open = toggles && active === id;
+        const open = active === id;
         return (
           <button
             key={id}
-            id={toggles ? `analysis-entry-${id}` : undefined}
+            id={`analysis-entry-${id}`}
             type="button"
             className={`analysis-entry entry-${id}`}
-            aria-pressed={toggles ? open : undefined}
-            aria-controls={toggles ? "review-dock" : undefined}
+            aria-pressed={open}
+            aria-controls="review-dock"
             aria-label={`${label}: ${count} ${noun}`}
             title={
               open

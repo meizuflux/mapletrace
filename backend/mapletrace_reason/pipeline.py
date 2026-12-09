@@ -69,7 +69,7 @@ def _analyze(case: Case, adb: sqlite3.Connection, run_dir: Path, out: Path, vers
                                         ingest_manifest.get("database_sha256"), "previous": str(previous) if previous else None,
                                         "llm": bool(llm)})
     R = Results()
-    ctx = analytics.Context(case, R)
+    ctx = analytics.Context(case)
 
     last = [trace.now_ms() if trace else 0]
 

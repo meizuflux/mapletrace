@@ -32,9 +32,9 @@ def _run(llm: bool, vision_record: bool = False, label_record: bool = False) -> 
     case_dir = api._cases() / api.DEMO_CASE_ID
     (case_dir / "uploads").mkdir(parents=True)
     shutil.copyfile(api.DEMO_ARCHIVE, case_dir / "uploads" / "upload_1.zip")
-    meta = {"caseId": api.DEMO_CASE_ID, "title": "Kestrel", "created": api._now(), "timezone": None, "llm": llm,
+    meta = {"caseId": api.DEMO_CASE_ID, "title": "Kestrel", "created": api.utc_now_iso(), "timezone": None, "llm": llm,
             "uploads": [{"filename": api.DEMO_ARCHIVE.name, "sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
-                         "time": api._now(), "stored": "upload_1.zip"}], "versions": [], "latest": None}
+                         "time": api.utc_now_iso(), "stored": "upload_1.zip"}], "versions": [], "latest": None}
     if llm:
         meta["record_committed"] = True  # explicit offline recording command, never accepted from HTTP
     if vision_record:

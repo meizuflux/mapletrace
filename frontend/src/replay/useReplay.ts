@@ -18,11 +18,6 @@ import {
 
 const POLL_MS = 700;
 
-/** A failed or ready trace is terminal; only a processing run is polled again. */
-export function traceStillRunning(status: TracePage["status"]): boolean {
-  return status === "processing";
-}
-
 export type ReplayMode = "none" | "replay" | "live";
 
 export interface ReplayState {
@@ -34,14 +29,11 @@ export interface ReplayState {
   filtering: boolean;
   timing: TracePage["timing"] | null;
   status: TracePage["status"] | null;
-  events: TraceEvent[];
   /** Events the clock has reached. */
   shown: TraceEvent[];
   progress: TraceProgress;
   clockMs: number;
   endMs: number;
-  /** Wall-clock seconds spent playing so far. */
-  wallMs: number;
   playing: boolean;
   speed: number;
   /** The run (and, for live, the job) is over and the clock reached its end. */
@@ -50,14 +42,11 @@ export interface ReplayState {
   failed: boolean;
   /** The server's failure detail, when the trace endpoint provides one. */
   failureMessage: string | null;
-  /** Increments when the run completes while being watched. */
-  completedWatching: boolean;
   /** The stretch being played runs slower (a short phase) or faster (a model wait) than the chosen speed. */
   pace?: Pace;
   setSpeed: (speed: number) => void;
   togglePlaying: () => void;
   skipToEnd: () => void;
-  restart: () => void;
 }
 
 /**
@@ -76,10 +65,8 @@ export function useReplay(caseId: string, enabled = true): ReplayState {
   const [autoplay, setAutoplay] = useState(() => replayRequested(caseId));
   /** Playback position in wall milliseconds on the schedule; Infinity means "at the end". */
   const [position, setPosition] = useState(0);
-  const [wallMs, setWallMs] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(defaultSpeed);
-  const [watched, setWatched] = useState(false);
   const nextRef = useRef(0);
   const heldRef = useRef<TraceEvent[]>([]);
 
@@ -131,7 +118,7 @@ export function useReplay(caseId: string, enabled = true): ReplayState {
           clearReplayRequest(caseId);
         }
         setLoaded(true);
-        if (traceStillRunning(page.status)) timer = setTimeout(poll, POLL_MS);
+        if (page.status === "processing") timer = setTimeout(poll, POLL_MS);
       } catch (error) {
         if (cancelled) return;
         failures += 1;
@@ -175,7 +162,6 @@ export function useReplay(caseId: string, enabled = true): ReplayState {
       const dt = now - last;
       last = now;
       setPosition((w) => Math.min(w, scheduleRef.current.totalMs) + dt);
-      setWallMs((w) => w + dt);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -191,12 +177,11 @@ export function useReplay(caseId: string, enabled = true): ReplayState {
   const reachedEnd =
     !processing && loaded && events.length > 0 && at >= schedule.totalMs;
 
-  // Stop and mark completion when a watched run reaches its end.
+  // Stop when a watched run reaches its end.
   useEffect(() => {
     if (!reachedEnd) return;
     if (playing) {
       setPlaying(false);
-      setWatched(true);
     }
   }, [reachedEnd, playing]);
 
@@ -205,8 +190,6 @@ export function useReplay(caseId: string, enabled = true): ReplayState {
 
   const restart = useCallback(() => {
     setPosition(0);
-    setWallMs(0);
-    setWatched(false);
     setAutoplay(true);
     setPlaying(true);
   }, []);
@@ -223,18 +206,15 @@ export function useReplay(caseId: string, enabled = true): ReplayState {
     filtering: mode !== "none" && (loaded || autoplay),
     timing: meta?.timing ?? null,
     status: meta?.status ?? null,
-    events,
     shown,
     progress,
     clockMs: effectiveClock,
     endMs,
-    wallMs,
     playing: playing || live,
     speed,
     finished: reachedEnd,
     failed,
     failureMessage: meta?.message ?? null,
-    completedWatching: watched,
     pace: playing && !live ? paceAtWall(schedule, at) : undefined,
     setSpeed: (next: number) => {
       // Keep what is shown: resume the new schedule at the last event shown.
@@ -251,6 +231,5 @@ export function useReplay(caseId: string, enabled = true): ReplayState {
       setPosition(Infinity);
       if (!processing) setPlaying(false);
     },
-    restart,
   };
 }

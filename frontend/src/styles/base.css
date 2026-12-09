@@ -218,7 +218,6 @@ input::placeholder {
 }
 .center-state p {
   max-width: 52ch;
-  margin: 0;
   text-align: center;
 }
 .center-state-actions {
