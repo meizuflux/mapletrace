@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import math
-import re
 import sqlite3
 from collections import Counter
 from dataclasses import dataclass, field
@@ -112,13 +111,6 @@ class Record:
             return self.attrs.get("name") or self.content
         return None
 
-    @property
-    def uncertain(self) -> bool:
-        return self.precision not in ("second", "minute") or any(
-            f in self.flags for f in ("human_reported", "container_mtime_only", "day_month_ambiguous",
-                                      "am_pm_unspecified", "am_pm_inferred_from_sequence", "am_pm_inferred_from_context",
-                                      "date_rolled_overnight", "midnight_ambiguous", "low_reliability"))
-
 
 class Case:
     """Everything the analysis needs from one ingested case, loaded once."""
@@ -185,11 +177,9 @@ class Case:
     def persons(self) -> set[int]:
         return {e["canonical_id"] for e in self.entities.values() if e["entity_type"] == "person"}
 
-    def person_of(self, rec: Record, roles: tuple[str, ...] | None = None) -> list[int]:
+    def person_of(self, rec: Record) -> list[int]:
         out = []
         for eid, role in rec.entities:
-            if roles and role not in roles:
-                continue
             if self.etype(eid) == "person" and eid not in out:
                 out.append(eid)
         return out

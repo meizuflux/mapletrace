@@ -46,7 +46,6 @@ import uuid
 import zipfile
 from collections import OrderedDict, deque
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
@@ -63,13 +62,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from mapletrace_api.chat import ChatError, ChatService
 from mapletrace_ingest.verify import verify_run
-from mapletrace_ingest.db import GENESIS_HASH, verify_audit_chain
+from mapletrace_ingest.db import GENESIS_HASH, utc_now_iso, verify_audit_chain
 from mapletrace_ingest.pipeline import ingest_zip
 from mapletrace_ingest.trace import TraceWriter
 from mapletrace_reason import history, models
 from mapletrace_reason.llm_cache import cache_path
 from mapletrace_reason.pipeline import analyze
-from mapletrace_reason.store import PROTECTED_KEYS, citation_id, unique_labels
+from mapletrace_reason.store import citation_id, unique_labels
 
 from mapletrace_api import viewer
 
@@ -307,10 +306,6 @@ async def _unexpected_error(_: Request, exc: Exception):
     return JSONResponse(status_code=500, content=_error_body("internal", "internal server error"))
 
 
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-
-
 def _cases() -> Path:
     (DATA / "cases").mkdir(parents=True, exist_ok=True)
     return DATA / "cases"
@@ -344,7 +339,7 @@ def _job(job_id: str, **update) -> dict:
     p = _jobs() / f"{job_id}.json"
     with _lock:
         job = _read_json(p) if p.exists() else {"jobId": job_id}
-        job.update(update, updated=_now())
+        job.update(update, updated=utc_now_iso())
         _write_json(p, job)
     return job
 
@@ -366,7 +361,7 @@ async def _save_upload(file: UploadFile, dest: Path) -> dict:
     if not zipfile.is_zipfile(dest):
         dest.unlink(missing_ok=True)
         raise ApiError(400, "not_a_zip", "the file is not a valid zip archive")
-    return {"filename": file.filename, "sha256": sha.hexdigest(), "bytes": size, "time": _now()}
+    return {"filename": file.filename, "sha256": sha.hexdigest(), "bytes": size, "time": utc_now_iso()}
 
 
 def _allocate_version(meta: dict) -> int:
@@ -485,7 +480,7 @@ def _publish_version(case_dir: Path, version: int, uploads: list[dict], summary:
             meta.pop("pending_uploads", None)
         meta.setdefault("versions", []).append({"version": version, "ingest_dir": str(Path("ingest") / f"v{version}"),
                                                 "analysis_dir": str(Path(summary["out_dir"]).resolve().relative_to(case_dir.resolve())),
-                                                "created": _now(), "changes": summary["changes"]})
+                                                "created": utc_now_iso(), "changes": summary["changes"]})
         meta["latest"] = history.latest_version_index(meta["versions"])
         _write_json(case_dir / "case.json", meta)
 
@@ -505,7 +500,7 @@ def _discard_staged_upload(case_dir: Path, version: int) -> None:
         _write_json(case_dir / "case.json", meta)
 
 
-def _run_version(job_id: str, case_id: str, version: int, previous: Optional[str], reingest: bool = True,
+def _run_version(job_id: str, case_id: str, version: int, previous: Optional[str],
                  uploads: Optional[list[dict]] = None) -> None:
     case_dir = _cases() / case_id
     meta = _read_json(case_dir / "case.json")
@@ -522,11 +517,10 @@ def _run_version(job_id: str, case_id: str, version: int, previous: Optional[str
                             {"mode": "live" if meta.get("analysis_mode") == "live" else "replay", "llm": bool(llm),
                              "model": LLM_MODEL if llm else None,
                              **({"models": {"investigator": INVESTIGATOR.id, "vision": VISION.id}} if llm else {})})
-        if reingest:
-            _job(job_id, status="processing", progress=5, stage="ingest", message="Hashing and reading evidence")
-            src = _combined_zip(case_dir, uploads, version)
-            ingest_zip(src, ingest_dir, timezone=meta.get("timezone") or "UTC", case_name=meta.get("title"), overwrite=True,
-                       trace=trace)
+        _job(job_id, status="processing", progress=5, stage="ingest", message="Hashing and reading evidence")
+        src = _combined_zip(case_dir, uploads, version)
+        ingest_zip(src, ingest_dir, timezone=meta.get("timezone") or "UTC", case_name=meta.get("title"), overwrite=True,
+                   trace=trace)
         _job(job_id, status="processing", progress=40, stage="analysis", message="Analysing evidence")
 
         def progress(stage, pct):
@@ -630,7 +624,7 @@ def health():
     # models: the resolved provider:model per role (never keys), and whether each could call its provider live.
     # policy: effective abuse controls, so operators and clients can see why writes or live work are refused.
     readiness = _readiness()
-    body = {"ok": all(readiness.values()), "readiness": readiness, "time": _now(),
+    body = {"ok": all(readiness.values()), "readiness": readiness, "time": utc_now_iso(),
             "llmLive": INVESTIGATOR.live() and ALLOW_LIVE and not READ_ONLY, "models": models.summary(),
             "policy": {"readOnly": READ_ONLY, "uploads": ALLOW_UPLOADS and not READ_ONLY,
                        "liveUploads": ALLOW_LIVE and not READ_ONLY,
@@ -679,7 +673,7 @@ async def upload(request: Request, background: BackgroundTasks, file: UploadFile
         raise
     staged = {**info, "stored": "upload_1.zip", "version": 1}
     job_id = uuid.uuid4().hex
-    meta = {"caseId": case_id, "title": case_name or Path(file.filename or "case").stem, "created": _now(),
+    meta = {"caseId": case_id, "title": case_name or Path(file.filename or "case").stem, "created": utc_now_iso(),
             "timezone": timezone_name, "llm": bool(llm), "analysis_mode": analysis_mode, "uploads": [],
             "pending_uploads": [staged], "reserved_version": 1, "versions": [], "latest": None, "jobId": job_id,
             "trace_job": {"id": job_id, "version": 1}}
@@ -935,10 +929,7 @@ def get_records(case_id: str, evidenceId: Optional[str] = None, limit: int = 100
     try:
         where, args = "", []
         if evidenceId:
-            f = con.execute("SELECT file_id FROM evidence_files WHERE external_id=? OR 'FILE-' || file_id = ?",
-                            (evidenceId, evidenceId)).fetchone()
-            if not f:
-                raise ApiError(404, "evidence_not_found", f"no evidence {evidenceId}")
+            f = _evidence_row(con, evidenceId)
             where, args = " WHERE r.file_id = ?", [f["file_id"]]
         # record types (with counts) within the file filter, so the UI can offer a type filter
         types = dict(con.execute(f"SELECT r.record_type, COUNT(*) FROM records r{where} GROUP BY r.record_type "
@@ -948,16 +939,14 @@ def get_records(case_id: str, evidenceId: Optional[str] = None, limit: int = 100
         total = con.execute(f"SELECT COUNT(*) FROM records r{where}", args).fetchone()[0]
         rows = con.execute(f"SELECT r.*, f.external_id FROM records r JOIN evidence_files f ON f.file_id = r.file_id"
                            f"{where} ORDER BY r.record_id LIMIT ? OFFSET ?", args + [limit, offset]).fetchall()
-        def attrs_of(raw):
-            return {k: v for k, v in json.loads(raw or "{}").items() if not PROTECTED_KEYS.search(k)}
         file_ids = sorted({r["file_id"] for r in rows})
         labels = unique_labels(
-            (x["record_id"], x["file_id"], json.loads(x["locator_json"] or "{}"), attrs_of(x["attributes_json"]))
+            (x["record_id"], x["file_id"], json.loads(x["locator_json"] or "{}"), viewer._attrs(x["attributes_json"]))
             for x in con.execute(f"SELECT record_id, file_id, locator_json, attributes_json FROM records "
                                  f"WHERE file_id IN ({','.join('?' * len(file_ids))})", file_ids)) if file_ids else {}
         items = []
         for r in rows:
-            attrs = attrs_of(r["attributes_json"])
+            attrs = viewer._attrs(r["attributes_json"])
             fields = {k: r[k] for k in _RECORD_FIELDS if r[k] is not None}
             flags = json.loads(r["ts_flags"] or "[]")
             if flags:
@@ -1121,7 +1110,7 @@ def _reanalyse(job_id: str, case_id: str, v: dict) -> None:
         with _lock:
             meta = _read_json(case_dir / "case.json")
             meta["versions"].append({**v, "analysis_dir": str(Path(summary["out_dir"]).resolve().relative_to(case_dir.resolve())),
-                                     "created": _now(), "changes": summary["changes"], "reason": "override"})
+                                     "created": utc_now_iso(), "changes": summary["changes"], "reason": "override"})
             meta["latest"] = history.latest_version_index(meta["versions"])
             _write_json(case_dir / "case.json", meta)
         _job(job_id, status="ready", progress=100, stage="done", message="Analysis ready",

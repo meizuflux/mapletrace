@@ -7,7 +7,7 @@ derived from how many independent sources agree. It is never stated as certainty
 
 from __future__ import annotations
 
-from .analytics import Context, case_tz
+from .analytics import Context
 from .model import Item, stable_key
 
 
@@ -38,7 +38,6 @@ def _compose(ins: dict) -> str:
 
 def build(ctx: Context, independence, findings, contradictions, hypotheses, verdicts, episodes) -> list[Item]:
     case = ctx.case
-    tz = case_tz(case)
     out = []
 
     def add(key, title, ins, cites, certainty, conf, score):

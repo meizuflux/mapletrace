@@ -420,6 +420,3 @@ def signals_for_agent(results) -> list[dict]:
                      "score": s.score, "method": s.data.get("method", {}).get("name"),
                      "record_ids": s.data.get("record_ids", [])[:15], "citations": [c["id"] for c in s.citations[:6]]})
     return rows
-
-
-__all__ = ["run", "place_clusters", "routine_outliers", "message_triage", "identity_clusters", "signals_for_agent"]

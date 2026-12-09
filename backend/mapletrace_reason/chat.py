@@ -183,7 +183,7 @@ class CaseChat:
         if self._case is None:
             case = Case(self._ingest_dir)
             self.R = load_results(self.analysis)
-            self.ctx = Context(case, self.R)
+            self.ctx = Context(case)
             self.tz = case_tz(case)
             self._case = case
         return self._case

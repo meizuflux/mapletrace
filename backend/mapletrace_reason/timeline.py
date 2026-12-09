@@ -3,7 +3,7 @@ missing periods and conflicts made explicit rather than hidden."""
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime, timedelta
 from statistics import median
 from typing import cast
@@ -127,14 +127,13 @@ def missing_periods(ctx: Context, episodes: list[Item]) -> list[Item]:
             if we2 - cursor >= timedelta(minutes=45):
                 holes.append((cursor, we2))
             for a, b in holes:
-                if True:
-                    items.append(Item("missing_period", stable_key("unaccounted", case.name(pid), iso(a), iso(b)),
-                                      f"No record places {case.name(pid)} {a.astimezone(tz):%a %H:%M}–{b.astimezone(tz):%H:%M}",
-                                      f"Around {ep.title.lower()}, no machine record shows where {case.name(pid)} was for "
-                                      f"{(b - a).total_seconds() / 60:.0f} minutes. Unknown whereabouts are not evidence of anything.",
-                                      certainty="unknown", score=0.5, citations=ep.citations[:2],
-                                      data={"kind": "unaccounted_person", "person": pid, "start": iso(a), "end": iso(b),
-                                            "episode": ep.key}))
+                items.append(Item("missing_period", stable_key("unaccounted", case.name(pid), iso(a), iso(b)),
+                                  f"No record places {case.name(pid)} {a.astimezone(tz):%a %H:%M}–{b.astimezone(tz):%H:%M}",
+                                  f"Around {ep.title.lower()}, no machine record shows where {case.name(pid)} was for "
+                                  f"{(b - a).total_seconds() / 60:.0f} minutes. Unknown whereabouts are not evidence of anything.",
+                                  certainty="unknown", score=0.5, citations=ep.citations[:2],
+                                  data={"kind": "unaccounted_person", "person": pid, "start": iso(a), "end": iso(b),
+                                        "episode": ep.key}))
     return items
 
 
@@ -163,7 +162,3 @@ def source_coverage(ctx: Context) -> dict:
             cov[f["original_path"]] = {"first": iso(min(ts)), "last": iso(max(ts)), "records": len(ts),
                                        "type": f["evidence_type"]}
     return cov
-
-
-def type_counts(case) -> dict:
-    return dict(Counter(r.type for r in case.records.values()))

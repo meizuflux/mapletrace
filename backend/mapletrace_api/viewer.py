@@ -465,8 +465,6 @@ def _items_and_mapper(out: dict, path: Path, fmt: str, data_format: Optional[str
                             ranges.add(*spans[p])
                     return ranges
                 return [(None, l) for l in lines], json_map, "line"
-        else:
-            notes.append("Too large to pretty-print; showing its lines as stored.")
         out["kind"] = "text"
 
     text = decode_text_file(path)[0]

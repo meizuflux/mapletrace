@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from mapletrace_ingest.pipeline import ingest_zip  # noqa: E402
-from mapletrace_reason import label_llm, labels  # noqa: E402
+from mapletrace_reason import label_llm, labels, models  # noqa: E402
 from mapletrace_reason.pipeline import analyze  # noqa: E402
 from mapletrace_reason.store import Case  # noqa: E402
 
@@ -121,7 +121,7 @@ def test_key_and_reply_validation():
     assert label_llm.parse_reply('{"label": "Tag ES-0007 at 22:51", "summary": ""}', src) is None, "invented time"
     assert label_llm.parse_reply('{"label": "' + "x" * 45 + '"}', src) is None, "too long"
     assert label_llm.parse_reply("not json", src) is None
-    assert label_llm.DEFAULT_MODEL == "claude-haiku-5-5"
+    assert models.resolve("labels").label == "claude-haiku-5-5"
 
 
 def test_record_replay_and_silent_skip(run_dir, plain, tmp_path, monkeypatch):

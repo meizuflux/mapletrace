@@ -242,7 +242,7 @@ def test_llm_claims_and_agent_tools_are_guarded(sample):
                 "time_start_local": None, "time_end_local": None, "summary": "watched a movie"},
                {"record_id": 999999, "claim_type": "location", "polarity": True, "place": "home", "counterpart": None,
                 "time_start_local": None, "time_end_local": None, "summary": "invented record id"}]
-    run = LLMRun(case, analytics.Context(case, Results()), {"chat_model": _FakeChat(payload), "model": "fake"}, AuditLog(con))
+    run = LLMRun(case, analytics.Context(case), {"chat_model": _FakeChat(payload), "model": "fake"}, AuditLog(con))
     claims = run.extract_claims([], existing=[])
     assert claims and all(c.citations and c.data["record_id"] in case.records for c in claims)
     assert all(c.data["extraction"] == "llm:fake" for c in claims)
@@ -379,7 +379,7 @@ def test_deep_agent_loop_records_cited_insights(sample):
     con.execute("CREATE TABLE audit_log (seq INTEGER PRIMARY KEY, ts_utc TEXT, stage TEXT, action TEXT, file_id INTEGER, "
                 "detail_json TEXT, prev_hash TEXT, entry_hash TEXT)")
     fake = ToolFake(messages=script)
-    run = LLMRun(case, analytics.Context(case, Results()),
+    run = LLMRun(case, analytics.Context(case),
                  {"chat_model": fake, "verifier_chat_model": fake, "model": "fake", "max_steps": 10}, AuditLog(con))
     out = run.investigate(Results(), [])
     assert [i.title for i in out] == ["Cited"]
