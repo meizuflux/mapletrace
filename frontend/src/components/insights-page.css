@@ -15,7 +15,6 @@
   height: 100%;
   overflow-y: auto;
   color: var(--text);
-  box-sizing: border-box;
   scroll-padding-top: calc(var(--insights-header, 64px) + 20px);
   scrollbar-color: var(--chrome-border) transparent;
 }
@@ -154,11 +153,9 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border: 0;
   border-radius: 4px;
   background: transparent;
   color: var(--muted);
-  cursor: pointer;
 }
 .insights-search-clear:hover {
   color: var(--text);
@@ -271,9 +268,6 @@
 }
 .insights-main[data-tab="questions"] .insights-lede p {
   color: color-mix(in srgb, var(--ins-question) 62%, var(--text));
-}
-.insights-main[data-tab="questions"] .insights-lede strong {
-  color: var(--text);
 }
 .insights-main .insights-lede .insights-filter {
   margin-top: 8px;
@@ -402,7 +396,6 @@
   background: transparent;
   color: var(--brand-text);
   font-size: 12px;
-  cursor: pointer;
   transition:
     background 0.16s ease,
     border-color 0.16s ease,
@@ -475,7 +468,6 @@
 }
 .link-button {
   padding: 0;
-  border: 0;
   background: none;
   color: var(--brand-text);
   font:
@@ -483,11 +475,9 @@
     monospace;
   text-decoration: underline;
   text-underline-offset: 2px;
-  cursor: pointer;
 }
 .text-button {
   padding: 0;
-  border: 0;
   background: none;
   color: var(--brand-text);
   font-size: inherit;
@@ -502,11 +492,9 @@
 .show-more {
   justify-self: start;
   padding: 6px 0;
-  border: 0;
   background: none;
   color: var(--brand-text);
   font-size: 12.5px;
-  cursor: pointer;
 }
 .suggestion-list .show-more {
   padding-left: 8px;
@@ -670,12 +658,9 @@
   align-items: start;
   gap: 12px;
   padding: 8px;
-  border: 0;
   border-radius: 4px;
   background: transparent;
-  color: inherit;
   text-align: left;
-  cursor: pointer;
   transition: background 0.16s ease;
 }
 .suggestion-row:hover {
@@ -990,11 +975,5 @@
   .used-by {
     justify-self: start;
     justify-content: flex-start;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .insights-page * {
-    transition: none !important;
-    scroll-behavior: auto !important;
   }
 }

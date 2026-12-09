@@ -251,8 +251,6 @@
   stroke-linecap: round;
 }
 .board-minimap-pin {
-  fill: #faf8f1;
-  stroke: #9c9584;
   stroke-width: 0.75;
 }
 .board-minimap-map rect.board-minimap-view {
@@ -274,7 +272,6 @@
 }
 .search-feedback {
   position: absolute;
-  left: 80px;
   top: calc(var(--topbar-clearance-y, 68px) + 8px);
   max-width: calc(100% - 96px);
   padding: 8px 14px;
@@ -316,7 +313,6 @@
   }
   .board-area {
     position: relative;
-    height: 100dvh;
     flex-shrink: 0;
   }
   .board-toolbar,
@@ -340,15 +336,11 @@
   }
   .search-feedback {
     top: calc(var(--topbar-clearance-y, 116px) + 8px);
-    left: 68px;
   }
 }
 @media (max-width: 540px) {
   .board-toolbar,
   .workspace-topbar {
-    left: 0;
-    right: 0;
-    top: 0;
     padding: 8px 12px;
   }
   .navigation-toggle {
@@ -371,11 +363,7 @@
     --minimap-width: 188px;
     --zoom-gap: 8px;
   }
-  .board-legend {
-    font-size: 11px;
-  }
   .search-feedback {
     top: calc(var(--topbar-clearance-y, 160px) + 8px);
-    left: 60px;
   }
 }

@@ -29,13 +29,6 @@
   justify-content: center;
   flex: 0 0 auto;
   color: var(--brand);
-  margin-bottom: 8px;
-}
-.evidence-eyebrow {
-  margin: 0 0 2px;
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 0.14em;
 }
 .evidence-browser-heading h2 {
   font-size: 17px;
@@ -403,37 +396,4 @@
   gap: 8px;
   margin-top: 20px;
   text-decoration: none;
-}
-.records-filter {
-  padding: 10px 16px 0;
-  color: #a2b9d0;
-  font-size: 12px;
-}
-.records-filter label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.records-filter select {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 8px;
-  border: 1px solid #32404e;
-  border-radius: 5px;
-  background: #1a222b;
-  color: #c3e4fc;
-  font: inherit;
-}
-.records-file-meta {
-  margin: 8px 0 0;
-  color: #7b95b0;
-  font-size: 11px;
-  overflow-wrap: anywhere;
-}
-.records-file-meta code {
-  font-size: 10px;
-}
-.records-more {
-  display: block;
-  margin: 6px auto 0;
 }

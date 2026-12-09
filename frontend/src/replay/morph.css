@@ -91,12 +91,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .react-flow__node.morph-from,
-  .react-flow__node.morph-from .story-group,
-  .story-morphing .react-flow__edges,
-  .story-morphing .react-flow__edgelabel-renderer {
-    animation: none;
-  }
   .react-flow__node.morph-ghost {
     display: none;
   }

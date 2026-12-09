@@ -14,7 +14,6 @@
   position: relative;
   width: var(--pin-width, 248px);
   height: var(--pin-height, 224px);
-  box-sizing: border-box;
   padding: 14px 17px 4px;
   color: #383c31;
   display: flex;
@@ -138,7 +137,6 @@
 }
 .pin-gap {
   background: transparent;
-  color: #69461b;
   border-radius: 3px;
   padding: 3px 0;
   font:
@@ -206,7 +204,6 @@
   pointer-events: all;
   max-width: 166px;
   padding: 2px 6px;
-  border: 0;
   background: #f3eee4;
   color: #5d493c;
   border-radius: 3px;
@@ -221,7 +218,6 @@
   display: block;
   font-size: 14px;
   font-weight: 400;
-  color: #79442f;
 }
 /* The relationship wording always shows; the inferred/claim badge joins it on
    hover, focus or selection (contradictions always show theirs). Dashes on the
