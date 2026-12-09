@@ -524,30 +524,30 @@ function QuestionCard({
             {gap.missing && (
               <>
                 <dt>Missing</dt>
-                <dd>{gap.missing}</dd>
+                <dd>{formatPhoneNumber(gap.missing)}</dd>
               </>
             )}
             {gap.whyItMatters && (
               <>
                 <dt>Why it matters</dt>
-                <dd>{gap.whyItMatters}</dd>
+                <dd>{formatPhoneNumber(gap.whyItMatters)}</dd>
               </>
             )}
             {gap.direction && (
               <>
                 <dt>Next step</dt>
-                <dd>{gap.direction}</dd>
+                <dd>{formatPhoneNumber(gap.direction)}</dd>
               </>
             )}
             {gap.answer && (
               <>
                 <dt>Partial answer</dt>
-                <dd>{gap.answer}</dd>
+                <dd>{formatPhoneNumber(gap.answer)}</dd>
               </>
             )}
           </dl>
         ) : (
-          <p className="item-text">{gap.description}</p>
+          <p className="item-text">{formatPhoneNumber(gap.description)}</p>
         )}
         <ItemFooter
           ids={gap.citations}

@@ -73,11 +73,14 @@ describe("evidence kind labels", () => {
 });
 
 describe("phone number display", () => {
-  it("formats only a bare +1 number", () => {
+  it("formats bare and embedded +1 numbers only", () => {
     expect(formatPhoneNumber("+14085550147")).toBe("+1 408-555-0147");
     expect(formatPhoneNumber("+1 408-555-0147")).toBe("+1 408-555-0147");
     expect(formatPhoneNumber("Call +14085550147 now")).toBe(
-      "Call +14085550147 now",
+      "Call +1 408-555-0147 now",
+    );
+    expect(formatPhoneNumber("Who uses +14085550147?")).toBe(
+      "Who uses +1 408-555-0147?",
     );
     expect(formatPhoneNumber("+442071234567")).toBe("+442071234567");
   });

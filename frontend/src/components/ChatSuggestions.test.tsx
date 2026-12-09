@@ -73,14 +73,14 @@ describe("ChatSuggestions", () => {
     expect(html).toBe("");
   });
 
-  it("names the configured key from the server's status reason", () => {
+  it("shows the server's plain availability reason", () => {
     const html = renderToStaticMarkup(
       <ChatSuggestions
         status={{
           available: true,
           live: false,
           reason:
-            "Live questions need an API key (GEMINI_API_KEY) for google_genai:gemini-pro on the server.",
+            "Live questions aren't available right now. Suggested questions replay their recorded answers.",
           suggestions: [{ question: "Who was there?", recorded: false }],
         }}
         live={false}
@@ -88,8 +88,8 @@ describe("ChatSuggestions", () => {
         onAsk={() => {}}
       />,
     );
-    expect(html).toContain("GEMINI_API_KEY");
-    expect(html).not.toContain("Anthropic");
+    expect(html).toContain("Suggested questions replay their recorded answers");
+    expect(html).not.toContain("API key");
   });
 
   it("renders replay_only failures as a status notice without Retry", () => {
@@ -98,7 +98,7 @@ describe("ChatSuggestions", () => {
         failure={{
           code: "replay_only",
           message:
-            "This deployment answers only recorded questions. Live questions are disabled by the server.",
+            "This demo answers only recorded questions. Suggested questions replay once their answers are recorded; new live questions are turned off.",
         }}
         pending={false}
         onRetry={() => {}}
@@ -106,7 +106,7 @@ describe("ChatSuggestions", () => {
     );
     expect(html).toContain('role="status"');
     expect(html).toContain("Recorded answers only.");
-    expect(html).toContain("Live questions are disabled by the server.");
+    expect(html).toContain("new live questions are turned off");
     expect(html).not.toContain("Needs an API key");
     expect(html).not.toContain("Retry");
   });
@@ -135,21 +135,23 @@ describe("ChatComposer", () => {
 });
 
 describe("ChatFailureNotice", () => {
-  it("keeps the backend's provider and key hint", () => {
+  it("shows the backend's plain not-recorded message", () => {
     const html = renderToStaticMarkup(
       <ChatFailureNotice
         failure={{
           code: "needs_api_key",
           message:
-            "This answer has not been recorded, and live questions need an API key (GEMINI_API_KEY) on the server.",
+            "This answer hasn't been recorded, and live questions aren't available right now. Suggested questions replay once their answers are recorded.",
         }}
         pending={false}
         onRetry={() => {}}
       />,
     );
     expect(html).toContain("No recorded answer.");
-    expect(html).toContain("GEMINI_API_KEY");
-    expect(html).not.toContain("Anthropic");
+    expect(html).toContain(
+      "Suggested questions replay once their answers are recorded",
+    );
+    expect(html).not.toContain("API key");
   });
 
   it("renders replay_only failures as a status notice without Retry", () => {
@@ -158,7 +160,7 @@ describe("ChatFailureNotice", () => {
         failure={{
           code: "replay_only",
           message:
-            "This deployment answers only recorded questions. Live questions are disabled by the server.",
+            "This demo answers only recorded questions. Suggested questions replay once their answers are recorded; new live questions are turned off.",
         }}
         pending={false}
         onRetry={() => {}}
@@ -166,7 +168,7 @@ describe("ChatFailureNotice", () => {
     );
     expect(html).toContain('role="status"');
     expect(html).toContain("Recorded answers only.");
-    expect(html).toContain("Live questions are disabled by the server.");
+    expect(html).toContain("new live questions are turned off");
     expect(html).not.toContain("Needs an API key");
     expect(html).not.toContain("Retry");
   });

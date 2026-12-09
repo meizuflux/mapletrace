@@ -236,11 +236,11 @@ class ChatService:
                "suggestions": suggestions}
         if not live:
             if not _allow_live():
-                out["reason"] = ("This deployment is replay-only: recorded answers to suggested questions still "
-                                 "replay, and live questions are disabled by the server.")
+                out["reason"] = ("This demo is replay-only: suggested questions replay their recorded answers, "
+                                 "and new live questions are turned off.")
             else:
-                out["reason"] = (f"Live questions need an API key ({CHAT.key_hint()}) for {CHAT.id} on the server. "
-                                 "Recorded answers to suggested questions still replay.")
+                out["reason"] = ("Live questions aren't available right now. "
+                                 "Suggested questions replay their recorded answers.")
         return out
 
     # ------------------------------------------------------------------ answering
@@ -286,12 +286,11 @@ class ChatService:
             except CacheMiss:
                 if not _allow_live():
                     raise ChatError(403, "replay_only",
-                                    "This deployment answers only recorded questions. Suggested questions replay once "
-                                    "their answers are recorded; live questions are disabled by the server.") from None
+                                    "This demo answers only recorded questions. Suggested questions replay once "
+                                    "their answers are recorded; new live questions are turned off.") from None
                 raise ChatError(503, "needs_api_key",
-                                f"This answer has not been recorded, and live questions need an API key "
-                                f"({CHAT.key_hint()}) on the server. Suggested questions replay once their answers "
-                                "are recorded.") from None
+                                "This answer hasn't been recorded, and live questions aren't available "
+                                "right now. Suggested questions replay once their answers are recorded.") from None
             except ChatError:
                 raise
             except Exception as exc:  # noqa: BLE001 - report model and network failures without a stack trace
