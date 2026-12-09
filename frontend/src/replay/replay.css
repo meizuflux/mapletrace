@@ -131,6 +131,8 @@
   line-height: 1.25;
 }
 .replay-phases li small {
+  /* Longer plain labels wrap to different line counts; keep durations aligned. */
+  margin-top: auto;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
@@ -147,6 +149,12 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 6px 8px;
   margin: 0;
+}
+/* Longer plain labels wrap unevenly; keep each row's numbers on one baseline. */
+.replay-counters > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 .replay-counters dt {
   color: var(--muted);

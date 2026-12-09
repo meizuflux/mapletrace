@@ -9,12 +9,12 @@ export const phaseOrder: ReadonlyArray<{
   id: TracePhase;
   label: string;
 }> = [
-  { id: "ingest", label: "Ingest" },
-  { id: "rules", label: "Rules" },
-  { id: "ml", label: "ML" },
-  { id: "llm", label: "LLM claims" },
-  { id: "agent", label: "Agent" },
-  { id: "output", label: "Output" },
+  { id: "ingest", label: "Reading files" },
+  { id: "rules", label: "Rule checks" },
+  { id: "ml", label: "Pattern clues" },
+  { id: "llm", label: "AI reads the evidence" },
+  { id: "agent", label: "AI agent" },
+  { id: "output", label: "Final board" },
 ];
 
 export const speeds = [1, 10, 50] as const;
