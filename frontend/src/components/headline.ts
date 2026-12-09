@@ -1,5 +1,5 @@
 import type { CaseData, SourceRecord } from "../api/types";
-import { formatCaseTime } from "./presentation";
+import { formatCaseTime, formatPhoneNumber } from "./presentation";
 
 export type HeadlineKind = "contradiction" | "gap" | "insight";
 
@@ -90,12 +90,13 @@ export function plainCounts(text: string): string {
 }
 
 /**
- * Display form of a backend summary: plain counts, and snake_case tokens
- * spaced out (`device_owner` → `device owner`). Words and values are the
- * backend's; quoted statements never pass through here.
+ * Display form of a backend summary: plain counts, snake_case tokens spaced
+ * out (`device_owner` → `device owner`), and bare phone numbers readable
+ * (`+14085550147` → `+1 408-555-0147`). Words and values are the backend's;
+ * quoted statements never pass through here.
  */
 export function plainSummary(text: string): string {
-  return plainCounts(text).replace(
+  return formatPhoneNumber(plainCounts(text)).replace(
     /\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b/g,
     (token: string, offset: number, whole: string) =>
       // A filename (`halvorsen_iphone.csv`) is a cited value, not prose.
