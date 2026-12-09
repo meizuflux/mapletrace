@@ -1310,7 +1310,8 @@ function ItemFooter({
               className="item-action subtle"
               onClick={onLocate}
             >
-              <GitBranch size={13} aria-hidden="true" /> Locate on evidence board
+              <GitBranch size={13} aria-hidden="true" /> Locate on evidence
+              board
             </button>
           )}
           {onInspect && inspectLabel && (

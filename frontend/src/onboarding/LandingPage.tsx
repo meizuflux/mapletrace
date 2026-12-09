@@ -133,8 +133,8 @@ export function LandingPage({
               <p className="landing-hero-lead">
                 MapleTrace turns a ZIP of case evidence — badge logs, phone
                 records, photos, camera footage and statements — into one
-                evidence board. Every card and link opens the exact file, row
-                or line it came from. You never have to take a claim on trust.
+                evidence board. Every card and link opens the exact file, row or
+                line it came from. You never have to take a claim on trust.
               </p>
 
               <div className="landing-hero-ctas">
@@ -251,10 +251,10 @@ export function LandingPage({
             </h2>
             <p className="landing-section-desc">
               The core steps are deterministic — they run the same way every
-              time, and need no AI key. An optional AI step can add extra
-              ideas afterwards, but only with sources attached, and it can't
-              change the findings. Each step is recorded in a log that would
-              expose any later change.
+              time, and need no AI key. An optional AI step can add extra ideas
+              afterwards, but only with sources attached, and it can't change
+              the findings. Each step is recorded in a log that would expose any
+              later change.
             </p>
             {api.mode === "mock" && (
               <p className="landing-mock-note">
