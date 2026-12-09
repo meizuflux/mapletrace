@@ -74,6 +74,10 @@
 .records-table-wrap {
   flex: 1;
   min-height: 0;
+  /* The table's nowrap columns are wider than a phone; this guard keeps the
+     scroll container at the panel width so the table scrolls inside it
+     (overflow-x below) instead of widening the panel. */
+  min-width: 0;
   overflow: auto;
 }
 .records-table-wrap[aria-busy="true"] {
@@ -214,8 +218,27 @@
   .records-file {
     padding-inline: 14px;
   }
+  .records-pager {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
   .records-table .records-who,
   .records-table th:nth-child(4) {
     display: none;
+  }
+}
+@media (max-width: 640px) {
+  /* The nowrap summary was ellipsised to a few characters beside the title
+     at phone width; give it its own row under the heading. Shared heading
+     and summary rules live in raw-evidence.css. */
+  .records-heading {
+    flex-wrap: wrap;
+    padding-inline: 14px;
+  }
+  .records-view .records-summary {
+    flex-basis: 100%;
+    margin-left: 0;
+    white-space: normal;
+    overflow: visible;
   }
 }

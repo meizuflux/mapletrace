@@ -6,6 +6,9 @@
   margin: 0 auto;
   flex: 1;
   min-height: 0;
+  /* Flex item of the content panel: let it shrink to that panel's width
+     instead of its widest message (cite chips, step rows). */
+  min-width: 0;
   flex-direction: column;
   overflow: hidden;
 }
@@ -437,6 +440,7 @@
 }
 .chat-send {
   display: inline-flex;
+  flex: none;
   min-width: 32px;
   min-height: 32px;
   align-items: center;
@@ -461,6 +465,21 @@
 @media (max-width: 540px) {
   .chat-panel {
     padding: 0 12px;
+  }
+  /* Icon + "Ask about this case" + connection label exceed the ~288px panel
+     at 390px; the items wrapped word-by-word. Stack the connection label
+     on its own row instead. */
+  .chat-panel-heading {
+    flex-wrap: wrap;
+    padding-inline: 14px;
+    row-gap: 4px;
+  }
+  .chat-panel-heading h2 {
+    min-width: 0;
+  }
+  .chat-connection {
+    flex-basis: 100%;
+    margin-left: 0;
   }
   .chat-user {
     max-width: 100%;

@@ -81,6 +81,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  /* Flex item of the top bar: without this its automatic minimum (the search
+     field plus the nowrap analysis entries) can hold the bar wider than the
+     viewport on narrow screens; the search input already shrinks to 0. */
+  min-width: 0;
 }
 .board-actions > button {
   white-space: nowrap;

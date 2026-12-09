@@ -4,6 +4,7 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
   overflow: auto;
 }
 .audit-trail-heading {
@@ -66,7 +67,9 @@
 }
 .audit-chain ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  /* min(280px, 100%): a 280px floor overflowed the chain box at phone width
+     (390px viewport minus content-panel and chain margins leaves ~272px). */
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 0 16px;
   margin: 8px 0 0;
   padding: 0;
@@ -376,6 +379,15 @@
 @media (max-width: 640px) {
   .audit-trail-heading {
     flex-wrap: wrap;
+    padding-inline: 14px;
+  }
+  /* File names in cite buttons and check messages are single long tokens. */
+  .audit-cite {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .audit-chain code {
+    overflow-wrap: anywhere;
   }
   .audit-trail-summary {
     flex-basis: 100%;

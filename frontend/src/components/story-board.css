@@ -622,6 +622,10 @@
 @media (max-width: 700px) {
   .board-view-switch {
     top: calc(var(--topbar-clearance-y, 68px) + 46px);
+    /* Centred over the board: cap it to the board minus the toolbar inset
+     and let it scroll internally rather than running under the toolbar. */
+    max-width: calc(100% - 24px);
+    overflow-x: auto;
   }
 }
 
