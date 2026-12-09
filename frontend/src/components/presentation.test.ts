@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  evidenceKindLabel,
   formatCaseSubtitle,
   formatCaseTime,
+  formatPhoneNumber,
+  hashLabel,
+  humanizeLabel,
   insightStrength,
 } from "./presentation";
 import { relationshipKind, relationshipLabel } from "./relationships";
@@ -44,6 +48,48 @@ describe("insight strength", () => {
     expect(insightStrength({ score: 0.88, confidence: "medium" })).toBe(
       "Medium confidence",
     );
+  });
+});
+
+describe("humanized labels", () => {
+  it("keeps acronyms upper-case and spaces snake_case", () => {
+    expect(humanizeLabel("Cctv")).toBe("CCTV");
+    expect(humanizeLabel("cctv_review")).toBe("CCTV review");
+    expect(humanizeLabel("dna_sample")).toBe("DNA sample");
+    expect(humanizeLabel("evidence_id")).toBe("Evidence ID");
+    expect(humanizeLabel("record_type")).toBe("Record type");
+    expect(humanizeLabel("failed_extraction")).toBe("Failed extraction");
+  });
+});
+
+describe("evidence kind labels", () => {
+  it("maps raw kind codes to human labels", () => {
+    expect(evidenceKindLabel("call_log")).toBe("Call log");
+    expect(evidenceKindLabel("case_manifest")).toBe("Case manifest");
+    expect(evidenceKindLabel("dna")).toBe("DNA");
+    expect(evidenceKindLabel("messages")).toBe("Messages");
+    expect(evidenceKindLabel("")).toBe("");
+  });
+});
+
+describe("phone number display", () => {
+  it("formats only a bare +1 number", () => {
+    expect(formatPhoneNumber("+14085550147")).toBe("+1 408-555-0147");
+    expect(formatPhoneNumber("+1 408-555-0147")).toBe("+1 408-555-0147");
+    expect(formatPhoneNumber("Call +14085550147 now")).toBe(
+      "Call +14085550147 now",
+    );
+    expect(formatPhoneNumber("+442071234567")).toBe("+442071234567");
+  });
+});
+
+describe("hash display", () => {
+  it("shortens live hashes and leaves placeholders alone", () => {
+    const live = "0123456789abcdef0123456789abcdef";
+    expect(hashLabel(live, false)).toBe("0123456789abcdef…");
+    expect(hashLabel(live, true)).toBe(live);
+    expect(hashLabel("placeholder", false)).toBe("placeholder");
+    expect(hashLabel("sha256:fictional-01", true)).toBe("sha256:fictional-01");
   });
 });
 

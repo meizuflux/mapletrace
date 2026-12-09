@@ -12,6 +12,7 @@ import type { CaseData, EvidenceFile } from "../api/types";
 import { EvidenceFileViewer } from "./EvidenceFileViewer";
 import { FileKindIcon } from "./FileKindIcon";
 import { groupFiles, matchesFile, parseEvidenceTarget } from "./evidence-view";
+import { evidenceKindLabel } from "./presentation";
 import "./raw-evidence.css";
 
 /**
@@ -220,7 +221,7 @@ function FileRow({
         </span>
         <span className="raw-file-meta">
           <span className="mono">{file.evidenceId}</span>
-          <span>{file.evidenceType}</span>
+          <span>{evidenceKindLabel(file.evidenceType)}</span>
           {file.parseStatus !== "parsed" && (
             <span className="raw-file-status">{file.parseStatus}</span>
           )}

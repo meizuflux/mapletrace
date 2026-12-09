@@ -61,6 +61,49 @@ export function insightKind(insight: { certainty?: string }) {
   return insight.certainty === "observed" ? "Observed basis" : "Inference";
 }
 
+const ACRONYMS = /\b(cctv|dna|id|lpr|ml|rfid)\b/gi;
+
+/**
+ * `failed_extraction` → `Failed extraction`, `cctv_review` → `CCTV review`,
+ * `evidence_id` → `Evidence ID`. Presentation only: the words are the
+ * backend's, spaced and acronym-cased for reading.
+ */
+export function humanizeLabel(value: string): string {
+  const text = value
+    .replace(/_/g, " ")
+    .replace(ACRONYMS, (word) => word.toUpperCase());
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+const EVIDENCE_KIND_LABELS: Record<string, string> = {
+  call_log: "Call log",
+  case_manifest: "Case manifest",
+  cctv: "CCTV",
+  dna: "DNA",
+};
+
+/** Human label for a raw evidence-kind code (`call_log` → `Call log`); the code itself stays the value used for search and data. */
+export function evidenceKindLabel(kind: string): string {
+  const key = kind.trim().toLowerCase();
+  if (!key) return kind;
+  return EVIDENCE_KIND_LABELS[key] ?? humanizeLabel(key);
+}
+
+/** Bare US numbers read as labels: `+14085550147` → `+1 408-555-0147`. Anything else is unchanged, so cited text is never rewritten. */
+export function formatPhoneNumber(value: string): string {
+  const match = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(value.trim());
+  return match ? `+1 ${match[1]}-${match[2]}-${match[3]}` : value;
+}
+
+/**
+ * Display form of a file hash: live hashes are long hex strings, so show a
+ * short prefix (the full value belongs in the tooltip); mock placeholders
+ * are already short labels and pass through untouched either way.
+ */
+export function hashLabel(hash: string, placeholder: boolean): string {
+  return placeholder || hash.length <= 16 ? hash : `${hash.slice(0, 16)}…`;
+}
+
 /**
  * Presentation-only formatting for the case subtitle the API supplies: embedded
  * ISO timestamps read as case-local times and long counts gain separators. The

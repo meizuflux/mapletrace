@@ -21,6 +21,9 @@ import { relationshipLabel } from "./relationships";
 import { plainCounts } from "./headline";
 import {
   formatCaseTime,
+  formatPhoneNumber,
+  hashLabel,
+  humanizeLabel as humanize,
   insightKind,
   insightStrength,
   scoreLabel,
@@ -131,11 +134,9 @@ export function Inspector({
     selection.kind === "edge" ? (item as CaseData["edges"][number]) : undefined;
   const node =
     selection.kind === "node" ? (item as CaseData["nodes"][number]) : undefined;
-  const title = node
-    ? cardTitle(node)
-    : "label" in item
-      ? item.label
-      : item.title;
+  const title = formatPhoneNumber(
+    node ? cardTitle(node) : "label" in item ? item.label : item.title,
+  );
   const rawLabel = node ? rawLabelNote(node) : undefined;
   const score = "score" in item ? item.score : undefined;
   const connector = edge?.directed ? " → " : " — ";
@@ -219,10 +220,10 @@ export function Inspector({
   const claimName = (claim: string) => {
     const referencedNode = data.nodes.find((entry) => entry.id === claim);
     const referencedInsight = data.insights.find((entry) => entry.id === claim);
-    return (
+    return formatPhoneNumber(
       (referencedNode ? cardTitle(referencedNode) : undefined) ??
-      referencedInsight?.title ??
-      claim
+        referencedInsight?.title ??
+        claim,
     );
   };
 
@@ -295,9 +296,10 @@ export function Inspector({
               type="button"
               className="focus-board-button"
               onClick={() => onFocusOnBoard(selection)}
-              aria-label={`Locate ${title} on mind map`}
+              aria-label={`Locate ${title} on evidence board`}
             >
-              <GitBranch size={13} aria-hidden="true" /> Locate on mind map
+              <GitBranch size={13} aria-hidden="true" /> Locate on evidence
+              board
             </button>
           )}
         </div>
@@ -450,21 +452,31 @@ export function Inspector({
                       Open in raw evidence <ArrowUpRight size={14} />
                     </button>
                   )}
-                  <p>
-                    <strong>Recorded:</strong>{" "}
-                    {formatCaseTime(source.timestamp, data.timezone, "full")}
-                  </p>
+                  {source.timestamp && (
+                    <p>
+                      <strong>Recorded:</strong>{" "}
+                      {formatCaseTime(source.timestamp, data.timezone, "full")}
+                    </p>
+                  )}
                   <p>
                     <strong>
                       {isMock ? "Placeholder hash:" : "File SHA-256:"}
                     </strong>{" "}
-                    <code>{source.hash}</code>
+                    <code
+                      title={
+                        !isMock && source.hash.length > 16
+                          ? source.hash
+                          : undefined
+                      }
+                    >
+                      {hashLabel(source.hash, isMock)}
+                    </code>
                   </p>
                   {Object.keys(source.metadata).length > 0 && (
                     <dl>
                       {Object.entries(source.metadata).map(([key, value]) => (
                         <div key={key}>
-                          <dt>{key}</dt>
+                          <dt>{humanize(key)}</dt>
                           <dd>{value}</dd>
                         </div>
                       ))}
@@ -517,7 +529,7 @@ export function Inspector({
                           onSelect({ kind: "suggestion", id: entry.id })
                         }
                       >
-                        {entry.title}
+                        {formatPhoneNumber(entry.title)}
                       </button>
                       <p>{entry.query}</p>
                     </li>
@@ -536,7 +548,7 @@ export function Inspector({
               type="button"
               onClick={() => onSelect({ kind: "gap", id: linkedGap.id })}
             >
-              Inspect linked evidence gap: {linkedGap.title}
+              Inspect linked evidence gap: {formatPhoneNumber(linkedGap.title)}
             </button>
             <p>{linkedGap.description}</p>
           </section>
@@ -563,7 +575,7 @@ export function Inspector({
                         type="button"
                         onClick={() => onSelect({ kind: "gap", id: entry.id })}
                       >
-                        {entry.title}
+                        {formatPhoneNumber(entry.title)}
                       </button>
                     </li>
                   ))}
@@ -575,10 +587,4 @@ export function Inspector({
       </div>
     </aside>
   );
-}
-
-/** `failed_extraction` → `Failed extraction`. */
-function humanize(value: string) {
-  const text = value.replace(/_/g, " ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }

@@ -28,7 +28,12 @@ import type {
   Origin,
 } from "../api/types";
 import { insightsPath, insightsTabs, type InsightsTab } from "../routing";
-import { formatCaseTime, insightStrength, scoreLabel } from "./presentation";
+import {
+  formatCaseTime,
+  formatPhoneNumber,
+  insightStrength,
+  scoreLabel,
+} from "./presentation";
 import type { Selection } from "./Inspector";
 import {
   buildInsightsModel,
@@ -373,7 +378,9 @@ export function InsightsPage({
                           <OriginMark origin={entry.origin} size={13} />
                         </span>
                       )}
-                      <span className="rail-title">{entry.title}</span>
+                      <span className="rail-title">
+                        {formatPhoneNumber(entry.title)}
+                      </span>
                       {entry.count !== undefined && (
                         <span className="rail-count">{entry.count}</span>
                       )}
@@ -510,7 +517,7 @@ function QuestionCard({
           <span className="item-score">{scoreLabel(gap.score, "rank")}</span>
         </div>
         <h3 id={`${anchor}-h`} tabIndex={-1}>
-          {gap.title}
+          {formatPhoneNumber(gap.title)}
         </h3>
         {structured ? (
           <dl className="question-facts">
@@ -608,7 +615,7 @@ function SuggestionList({
                 <strong>
                   {suggestion.artifact
                     ? humanize(suggestion.artifact)
-                    : suggestion.title}
+                    : formatPhoneNumber(suggestion.title)}
                 </strong>
                 <span>{suggestion.query || suggestion.description}</span>
                 {currentGap && others.length > 0 && (
@@ -688,7 +695,7 @@ function EvidencePanel({
                     {humanize(item.severity)} severity
                   </span>
                 </div>
-                <h3>{item.title}</h3>
+                <h3>{formatPhoneNumber(item.title)}</h3>
                 <p className="item-text">{item.text}</p>
                 <details className="item-details">
                   <summary>
@@ -774,7 +781,7 @@ function EvidencePanel({
                 <div className="item-meta">
                   <span className="item-id">{item.id}</span>
                 </div>
-                <h3>{item.title}</h3>
+                <h3>{formatPhoneNumber(item.title)}</h3>
                 <p>{item.text}</p>
                 <div className="item-foot">
                   <CitationLinks ids={item.citations} ctx={ctx} />
@@ -809,7 +816,7 @@ function EvidencePanel({
                   )}
                 </div>
                 <div>
-                  <h3>{item.title}</h3>
+                  <h3>{formatPhoneNumber(item.title)}</h3>
                   <p>{item.text}</p>
                   <div className="item-foot">
                     <CitationLinks ids={item.citations} ctx={ctx} />
@@ -835,7 +842,7 @@ function EvidencePanel({
                 <div className="item-meta">
                   <span className="item-id">{item.id}</span>
                 </div>
-                <h3>{item.title}</h3>
+                <h3>{formatPhoneNumber(item.title)}</h3>
                 <p>{item.text}</p>
                 <div className="item-foot">
                   <CitationLinks ids={item.citations} ctx={ctx} />
@@ -1111,7 +1118,7 @@ function SignalCard({ signal, ctx }: { signal: MlSignal; ctx: PanelContext }) {
           Model score {signal.score.toFixed(2)}
         </span>
       </div>
-      <h3>{signal.title}</h3>
+      <h3>{formatPhoneNumber(signal.title)}</h3>
       <p className="inference-text">{signal.text}</p>
       {signal.method?.name && (
         <p className="signal-method">
@@ -1159,7 +1166,7 @@ function InferenceCard({ item, ctx }: { item: Insight; ctx: PanelContext }) {
         <span className="item-id">{item.id}</span>
         <span className="item-score">{insightStrength(item)}</span>
       </div>
-      <h3>{item.title}</h3>
+      <h3>{formatPhoneNumber(item.title)}</h3>
       <p className="inference-text">{inference}</p>
       {observations.length > 0 && (
         <div className="inference-basis">
@@ -1303,7 +1310,7 @@ function ItemFooter({
               className="item-action subtle"
               onClick={onLocate}
             >
-              <GitBranch size={13} aria-hidden="true" /> Locate on mind map
+              <GitBranch size={13} aria-hidden="true" /> Locate on evidence board
             </button>
           )}
           {onInspect && inspectLabel && (

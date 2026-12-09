@@ -224,7 +224,7 @@ describe("insights page", () => {
     expect(html).toContain("CCTV review");
     expect(html).toContain("Also helps G-02");
     expect(html).toContain("Open source EV-1:row=1");
-    expect(html).toContain("Locate on mind map");
+    expect(html).toContain("Locate on evidence board");
     expect(html).toContain("not proof");
     expect(html).not.toContain("Statement conflicts with records");
   });
@@ -411,7 +411,7 @@ describe("ML leads from the live backend", () => {
         : undefined,
     );
     expect(ml05Card).toContain("Inspect lead");
-    expect(ml05Card).toContain("Locate on mind map");
+    expect(ml05Card).toContain("Locate on evidence board");
     // ML-19 has no board card, so it offers its sources only.
     const ml19Card = html.slice(html.indexOf("ML-19"));
     expect(ml19Card).not.toContain("Inspect lead");

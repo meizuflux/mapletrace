@@ -72,13 +72,13 @@ export function EvidenceBrowser({
 
   if (mode === "generalized") {
     return (
-      <section className="evidence-browser" aria-label="Generalized files">
+      <section className="evidence-browser" aria-label="Records">
         <header className="evidence-browser-heading">
           <div className="evidence-browser-icon">
             <Files size={17} />
           </div>
           <div>
-            <h2>Generalized files</h2>
+            <h2>Records</h2>
           </div>
           <span className="evidence-state-chip">
             {recordTotal !== undefined

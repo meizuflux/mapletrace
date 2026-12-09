@@ -105,7 +105,7 @@ describe("ChatSuggestions", () => {
       />,
     );
     expect(html).toContain('role="status"');
-    expect(html).toContain("Replay-only mode.");
+    expect(html).toContain("Recorded answers only.");
     expect(html).toContain("Live questions are disabled by the server.");
     expect(html).not.toContain("Needs an API key");
     expect(html).not.toContain("Retry");
@@ -113,7 +113,7 @@ describe("ChatSuggestions", () => {
 });
 
 describe("ChatComposer", () => {
-  it("explains replay-only deployments without asking for an API key", () => {
+  it("explains recorded answers in plain language", () => {
     const html = renderToStaticMarkup(
       <ChatComposer
         inputId="chat-test"
@@ -125,9 +125,12 @@ describe("ChatComposer", () => {
         onCancel={() => {}}
       />,
     );
-    expect(html).toContain("Live questions are disabled on this server");
-    expect(html).toContain("replay-only");
+    expect(html).toContain('placeholder="Pick a suggested question"');
+    expect(html).toContain(
+      "Answers replay recordings made during the final run — no live model calls are made on this demo.",
+    );
     expect(html).not.toContain("API key");
+    expect(html).not.toContain("replay-only");
   });
 });
 
@@ -144,6 +147,7 @@ describe("ChatFailureNotice", () => {
         onRetry={() => {}}
       />,
     );
+    expect(html).toContain("No recorded answer.");
     expect(html).toContain("GEMINI_API_KEY");
     expect(html).not.toContain("Anthropic");
   });
@@ -161,7 +165,7 @@ describe("ChatFailureNotice", () => {
       />,
     );
     expect(html).toContain('role="status"');
-    expect(html).toContain("Replay-only mode.");
+    expect(html).toContain("Recorded answers only.");
     expect(html).toContain("Live questions are disabled by the server.");
     expect(html).not.toContain("Needs an API key");
     expect(html).not.toContain("Retry");
@@ -169,7 +173,7 @@ describe("ChatFailureNotice", () => {
 });
 
 describe("ChatComposer", () => {
-  it("explains replay-only deployments without asking for an API key", () => {
+  it("explains recorded answers in plain language", () => {
     const html = renderToStaticMarkup(
       <ChatComposer
         inputId="chat-test"
@@ -181,8 +185,11 @@ describe("ChatComposer", () => {
         onCancel={() => {}}
       />,
     );
-    expect(html).toContain("Live questions are disabled on this server");
-    expect(html).toContain("replay-only");
+    expect(html).toContain('placeholder="Pick a suggested question"');
+    expect(html).toContain(
+      "Answers replay recordings made during the final run — no live model calls are made on this demo.",
+    );
     expect(html).not.toContain("API key");
+    expect(html).not.toContain("replay-only");
   });
 });

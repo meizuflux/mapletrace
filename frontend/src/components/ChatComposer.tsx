@@ -1,7 +1,7 @@
 import { ArrowUp } from "lucide-react";
 import { type Ref, useState } from "react";
 
-/** Free-typed questions always go to the model live (billed), so they need a server key. */
+/** Free-typed questions always go to the model live (billed), so they need a live connection. */
 export function ChatComposer({
   inputId,
   inputRef,
@@ -9,7 +9,6 @@ export function ChatComposer({
   available,
   pending,
   holding = false,
-  replayOnly = false,
   onAsk,
   onCancel,
 }: {
@@ -20,7 +19,7 @@ export function ChatComposer({
   pending: boolean;
   /** The previous answer is still playing: the draft can be typed but not sent yet. */
   holding?: boolean;
-  /** True when the server disables live chat (`MAPLETRACE_ALLOW_LIVE=0`). */
+  /** Kept for callers: the plain recorded-answers copy is the same either way when not live. */
   replayOnly?: boolean;
   onAsk: (text: string) => boolean;
   onCancel: () => void;
@@ -50,9 +49,7 @@ export function ChatComposer({
               ? "Chat is unavailable"
               : live
                 ? "Ask about the evidence…"
-                : replayOnly
-                  ? "Live questions are disabled on this server"
-                  : "Typing needs an API key on the server"
+                : "Pick a suggested question"
           }
           rows={2}
           maxLength={1000}
@@ -87,12 +84,10 @@ export function ChatComposer({
       </div>
       <p className="chat-footnote" id={hintId}>
         {!available
-          ? "No answers are generated until this case is connected to its backend."
+          ? "Chat isn't available for this case yet."
           : live
             ? "Typed questions call the model live and are billed per question. Answers cite their source records."
-            : replayOnly
-              ? "This deployment is replay-only: only recorded answers to suggested questions are available."
-              : "Without a server API key, only recorded answers to suggested questions are available."}
+            : "Answers replay recordings made during the final run — no live model calls are made on this demo."}
       </p>
     </form>
   );

@@ -31,15 +31,15 @@ import { Inspector, type Selection } from "./Inspector";
 import "./case-workspace.css";
 
 const views = [
-  { id: "board", label: "Mind map", icon: GitBranch },
-  { id: "files", label: "Generalized files", icon: Files },
+  { id: "board", label: "Evidence board", icon: GitBranch },
+  { id: "files", label: "Records", icon: Files },
   { id: "insights", label: "Insights", icon: Lightbulb },
   { id: "evidence", label: "Raw evidence", icon: ScanText },
   { id: "chat", label: "Chat", icon: MessageSquare },
   { id: "audit", label: "Audit trail", icon: History },
 ] as const;
 
-/** The case heading shared by the mind map's top bar and the section pages. */
+/** The case heading shared by the evidence board's top bar and the section pages. */
 export function CaseTitle({
   title,
   subtitle,
@@ -321,7 +321,7 @@ export function CaseWorkspace({
       <div className="case-panels">
         <section
           className="case-board-panel"
-          aria-label="Mind map"
+          aria-label="Evidence board"
           hidden={view !== "board"}
         >
           {(view === "board" || boardVisited) && children}
@@ -350,7 +350,7 @@ export function CaseWorkspace({
         </section>
         <section
           className="case-content-panel"
-          aria-label="Generalized files"
+          aria-label="Records"
           hidden={view !== "files"}
         >
           {isMock ? (

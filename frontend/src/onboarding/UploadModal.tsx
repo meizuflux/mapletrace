@@ -150,7 +150,7 @@ export function UploadModal({
         <p>
           {UPLOADS_ENABLED
             ? "Name your project and select a ZIP archive."
-            : `${UPLOADS_OFF_REASON} Open the fictional Kestrel case instead.`}
+            : UPLOADS_OFF_REASON}
         </p>
         <label className="project-name-field" hidden={!UPLOADS_ENABLED}>
           Project name <span>(optional)</span>

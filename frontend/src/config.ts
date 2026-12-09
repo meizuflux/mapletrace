@@ -10,4 +10,4 @@ export const DEMO_CASE_ID = "kestrel-demo";
 
 /** Shown beside every disabled upload control. */
 export const UPLOADS_OFF_REASON =
-  "Live uploads are disabled on the public demo.";
+  "Uploads are off for this demo — explore the fictional Kestrel case instead.";

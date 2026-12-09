@@ -75,6 +75,102 @@ describe("Inspector readable fallbacks", () => {
     expect(html).toContain("Workstation log");
   });
 
+  it("humanizes metadata keys without changing their values", () => {
+    const data: CaseData = {
+      ...baseCase,
+      sources: baseCase.sources.map((source) => ({
+        ...source,
+        metadata: { record_type: "call_log", evidence_id: "EV-075" },
+      })),
+    };
+    const html = renderToStaticMarkup(
+      <Inspector
+        selection={{ kind: "node", id: "n-1" }}
+        data={data}
+        onClose={() => {}}
+        onSelect={() => {}}
+      />,
+    );
+    expect(html).toContain("Record type");
+    expect(html).toContain("Evidence ID");
+    expect(html).toContain("call_log");
+    expect(html).not.toContain("<dt>record_type</dt>");
+  });
+
+  it("keeps acronyms upper-case in contradiction evidence", () => {
+    const data: CaseData = {
+      ...baseCase,
+      contradictions: [
+        {
+          id: "X-01",
+          title: "Phones disagree",
+          text: "Two records disagree.",
+          severity: "high",
+          kind: "statement_vs_record",
+          possibleReasons: [],
+          resolvingEvidence: ["cctv_review", "dna_id_check"],
+          citations: ["EV-075:row=72"],
+        },
+      ],
+    };
+    const html = renderToStaticMarkup(
+      <Inspector
+        selection={{ kind: "contradiction", id: "X-01" }}
+        data={data}
+        onClose={() => {}}
+        onSelect={() => {}}
+      />,
+    );
+    expect(html).toContain("CCTV review");
+    expect(html).toContain("DNA ID check");
+    expect(html).not.toContain("Cctv review");
+  });
+
+  it("shows the recorded time only when the source has one", () => {
+    const withoutTime: CaseData = {
+      ...baseCase,
+      sources: baseCase.sources.map((source) => ({ ...source, timestamp: "" })),
+    };
+    const html = renderToStaticMarkup(
+      <Inspector
+        selection={{ kind: "node", id: "n-1" }}
+        data={withoutTime}
+        onClose={() => {}}
+        onSelect={() => {}}
+      />,
+    );
+    expect(html).not.toContain("Recorded:");
+    const withTime = renderToStaticMarkup(
+      <Inspector
+        selection={{ kind: "node", id: "n-1" }}
+        data={baseCase}
+        onClose={() => {}}
+        onSelect={() => {}}
+      />,
+    );
+    expect(withTime).toContain("Recorded:");
+  });
+
+  it("formats a bare phone number used as a node title", () => {
+    const data: CaseData = {
+      ...baseCase,
+      nodes: baseCase.nodes.map((node) =>
+        node.id === "n-2"
+          ? { ...node, label: "+14085550147", displayLabel: undefined }
+          : node,
+      ),
+    };
+    const html = renderToStaticMarkup(
+      <Inspector
+        selection={{ kind: "node", id: "n-2" }}
+        data={data}
+        onClose={() => {}}
+        onSelect={() => {}}
+      />,
+    );
+    expect(html).toContain("+1 408-555-0147");
+  });
+
   it("uses readable node titles in edge descriptions", () => {
     const html = renderToStaticMarkup(
       <Inspector

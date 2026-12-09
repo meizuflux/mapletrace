@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { api } from "../api/client";
 import type { CaseData, NormalizedEvidenceRecord } from "../api/types";
-import { formatCaseTime } from "./presentation";
+import { evidenceKindLabel, formatCaseTime } from "./presentation";
 import { evidenceLink, groupFiles } from "./evidence-view";
 import { casePath } from "../routing";
 import "./raw-evidence.css";
@@ -102,10 +102,10 @@ export function RecordsBrowser({
   };
 
   return (
-    <section className="records-view" aria-label="Generalized files">
+    <section className="records-view" aria-label="Records">
       <header className="records-heading">
         <Files size={17} aria-hidden="true" />
-        <h2>Generalized files</h2>
+        <h2>Records</h2>
         <p className="records-summary">
           Normalized ingestion records · each cites its original file
         </p>
@@ -170,7 +170,7 @@ export function RecordsBrowser({
       {selectedFile && (
         <p className="records-file">
           <span className="mono">{selectedFile.evidenceId}</span>{" "}
-          {selectedFile.path} · {selectedFile.evidenceType} ·{" "}
+          {selectedFile.path} · {evidenceKindLabel(selectedFile.evidenceType)} ·{" "}
           {selectedFile.parseStatus} ·{" "}
           {selectedFile.manifestMatch === true ? (
             "manifest hash matches"
