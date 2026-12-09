@@ -3,6 +3,7 @@ import { demoCase } from "../api/fixtures";
 import type { CaseData, SourceRecord } from "../api/types";
 import {
   plainCounts,
+  plainSummary,
   resolveHeadline,
   sourceRow,
   splitStatement,
@@ -93,6 +94,48 @@ describe("resolveHeadline", () => {
     expect(headline.note).toMatch(/not proof/);
   });
 
+  it("scrubs backend wording in gap and insight summaries too", () => {
+    const gap = demoCase.gaps[0];
+    const insight = demoCase.insights[0];
+    const story = (kind: "gap" | "insight", id: string) => ({
+      centerId: "",
+      nodeIds: [],
+      headline: { kind, id },
+      reason: "",
+    });
+    const gapHeadline = resolveHeadline({
+      ...demoCase,
+      gaps: demoCase.gaps.map((entry) =>
+        entry.id === gap.id
+          ? {
+              ...entry,
+              whyItMatters:
+                "2 file(s) mention the device_owner and cctv_review",
+            }
+          : entry,
+      ),
+      story: story("gap", gap.id),
+    });
+    expect(gapHeadline?.summary).toBe(
+      "2 files mention the device owner and CCTV review",
+    );
+    const insightHeadline = resolveHeadline({
+      ...demoCase,
+      insights: demoCase.insights.map((entry) =>
+        entry.id === insight.id
+          ? {
+              ...entry,
+              inference: "1 record(s) tie the dna_sample to the owner",
+            }
+          : entry,
+      ),
+      story: story("insight", insight.id),
+    });
+    expect(insightHeadline?.summary).toBe(
+      "1 record tie the DNA sample to the owner",
+    );
+  });
+
   it("labels gap and insight headlines neutrally", () => {
     const gap = demoCase.gaps[0];
     const insight = demoCase.insights[0];
@@ -124,6 +167,20 @@ describe("plainCounts", () => {
   it("rewrites (s) plurals only", () => {
     expect(plainCounts("2 file(s), 1 call(s), item(s)")).toBe(
       "2 files, 1 call, item(s)",
+    );
+  });
+});
+
+describe("plainSummary", () => {
+  it("spaces snake_case tokens while keeping acronyms upper-case", () => {
+    expect(plainSummary("33 record(s) name a device_owner")).toBe(
+      "33 records name a device owner",
+    );
+    expect(plainSummary("no cctv_review or dna_id yet")).toBe(
+      "no CCTV review or DNA ID yet",
+    );
+    expect(plainSummary("from halvorsen_iphone.csv, the device_owner")).toBe(
+      "from halvorsen_iphone.csv, the device owner",
     );
   });
 });

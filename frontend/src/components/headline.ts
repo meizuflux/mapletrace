@@ -41,7 +41,7 @@ export function resolveHeadline(data: CaseData): Headline | null {
       status: STATUS.contradiction,
       title: item.title,
       statement: split.statement,
-      summary: plainCounts(split.rest),
+      summary: plainSummary(split.rest),
       citations: item.citations,
       context: { label: "Possible reasons", items: item.possibleReasons },
       note: "A contradiction is not proof. Records and statements can disagree for ordinary reasons; review the sources before drawing a conclusion.",
@@ -55,7 +55,7 @@ export function resolveHeadline(data: CaseData): Headline | null {
       id: item.id,
       status: STATUS.gap,
       title: item.title,
-      summary: item.whyItMatters || item.description,
+      summary: plainSummary(item.whyItMatters || item.description),
       citations: item.citations,
       context: {
         label: "What is missing",
@@ -73,7 +73,7 @@ export function resolveHeadline(data: CaseData): Headline | null {
     id: item.id,
     status: STATUS.insight,
     title: item.title,
-    summary: item.inference || item.text,
+    summary: plainSummary(item.inference || item.text),
     citations: item.citations,
     context: { label: "Unknowns", items: item.unknowns ?? [] },
     note: "An insight is an inference. Verify it against the cited sources.",
@@ -86,6 +86,26 @@ export function plainCounts(text: string): string {
     /\b(\d+) ([A-Za-z]+)\(s\)/g,
     (_, count: string, noun: string) =>
       count === "1" ? `1 ${noun}` : `${count} ${noun}s`,
+  );
+}
+
+/**
+ * Display form of a backend summary: plain counts, and snake_case tokens
+ * spaced out (`device_owner` → `device owner`). Words and values are the
+ * backend's; quoted statements never pass through here.
+ */
+export function plainSummary(text: string): string {
+  return plainCounts(text).replace(
+    /\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b/g,
+    (token: string, offset: number, whole: string) =>
+      // A filename (`halvorsen_iphone.csv`) is a cited value, not prose.
+      /^\.[A-Za-z]{2,8}(?![A-Za-z0-9])/.test(whole.slice(offset + token.length))
+        ? token
+        : token
+            .replace(/_/g, " ")
+            .replace(/\b(cctv|dna|id|lpr|ml|rfid)\b/gi, (word) =>
+              word.toUpperCase(),
+            ),
   );
 }
 

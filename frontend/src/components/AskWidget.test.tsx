@@ -50,7 +50,7 @@ describe("AskWidget", () => {
 
     expect(html).toContain('id="ask-widget-input"');
     expect(html).toContain(
-      'disabled="" placeholder="Live questions are disabled on this server"',
+      'disabled="" placeholder="Pick a suggested question"',
     );
     expect(html).toContain(
       'class="ask-send" aria-label="Send question" disabled=""',
@@ -58,8 +58,10 @@ describe("AskWidget", () => {
     expect(html).toContain('class="ask-chip"');
     expect(html).toContain('aria-label="Recorded questions"');
     expect(html).toContain(
-      "Replay-only: choose a recorded question to hear its answer.",
+      "Answers replay recordings made during the final run — no live model calls are made on this demo.",
     );
+    expect(html).not.toContain("hear its answer");
+    expect(html).not.toContain("API key");
     expect(
       submitToChat("c4", "What happened?", true, false, false, onAsk),
     ).toBe(false);

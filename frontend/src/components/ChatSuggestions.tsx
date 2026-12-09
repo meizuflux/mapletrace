@@ -1,4 +1,4 @@
-import { KeyRound, RotateCw } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import type { ChatStatus } from "../api/chat";
 import type { ChatFailure } from "./useCaseChat";
 
@@ -54,9 +54,8 @@ export function ChatSuggestions({
       <h3 id="chat-suggestions-heading">Suggested questions</h3>
       {!live && !anyRecorded && (
         <p className="chat-hint">
-          <KeyRound size={13} aria-hidden="true" />
           {status.reason ??
-            "Answers to these questions have not been recorded, and live questions need an API key on the server."}
+            "These questions have no recorded answer on this demo, and no live model calls are made here."}
         </p>
       )}
       <ul aria-labelledby="chat-suggestions-heading">
@@ -100,15 +99,14 @@ export function ChatFailureNotice({
     const replayOnly = failure.code === "replay_only";
     return (
       <div className="chat-notice" role="status">
-        <KeyRound size={14} aria-hidden="true" />
         <p>
           <strong>
-            {replayOnly ? "Replay-only mode." : "Needs an API key."}
+            {replayOnly ? "Recorded answers only." : "No recorded answer."}
           </strong>{" "}
           {failure.message ||
             (replayOnly
-              ? "This deployment answers only recorded questions."
-              : "This answer has not been recorded, and live questions need an API key on the server.")}
+              ? "This demo answers only recorded questions."
+              : "This question has no recorded answer, and no live model calls are made on this demo.")}
         </p>
       </div>
     );

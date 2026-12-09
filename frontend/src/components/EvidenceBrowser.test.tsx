@@ -38,6 +38,9 @@ describe("normalized evidence provenance", () => {
         citations: [{ evidenceId: "EV-001", locator: "row=4" }],
       },
     ]);
+    expect(html).toContain("<h2>Records</h2>");
+    expect(html).toContain('aria-label="Records"');
+    expect(html).not.toContain("Generalized files");
     expect(html).toContain("Provided by ingestion");
     expect(html).toContain("EV-001");
     expect(html).toContain("row=4");

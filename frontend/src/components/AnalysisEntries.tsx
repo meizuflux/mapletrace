@@ -64,7 +64,7 @@ export function AnalysisEntries({
             title={
               open
                 ? `Close ${label.toLowerCase()}`
-                : `Open ${label.toLowerCase()} beside the mind map`
+                : `Open ${label.toLowerCase()} beside the evidence board`
             }
             onClick={() => onOpen(id)}
           >

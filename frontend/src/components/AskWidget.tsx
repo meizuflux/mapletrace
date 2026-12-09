@@ -22,7 +22,7 @@ export function submitToChat(
 }
 
 /**
- * Small "Ask a question" box on the mind map. It renders no answers: submitting opens the chat tab, which asks the
+ * Small "Ask a question" box on the evidence board. It renders no answers: submitting opens the chat tab, which asks the
  * question and plays the answer there. Sits above the minimap and zoom controls, clear of the legend. Suggested
  * questions stay hidden until the box is hovered or focused, then rise above it without moving it.
  */
@@ -42,8 +42,6 @@ export function AskWidget({
   const suggestionsId = useId();
   const available = enabled && chat.status?.available === true;
   const freeFormEnabled = available && chat.live;
-  const replayOnly =
-    chat.status?.reason?.toLowerCase().includes("replay-only") ?? false;
   const recorded = (chat.status?.suggestions ?? []).filter(
     (s) => s.recorded || chat.live,
   );
@@ -117,9 +115,7 @@ export function AskWidget({
               ? "Chat is unavailable"
               : chat.live
                 ? "Ask about the evidence…"
-                : replayOnly
-                  ? "Live questions are disabled on this server"
-                  : "Typing needs an API key on the server"
+                : "Pick a suggested question"
           }
         />
         {!chat.live && available && recorded.length > 0 && (
@@ -145,9 +141,8 @@ export function AskWidget({
       </div>
       {available && !chat.live && (
         <p className="ask-note">
-          {replayOnly
-            ? "Replay-only: choose a recorded question to hear its answer."
-            : "Only recorded answers are available without a server API key."}
+          Answers replay recordings made during the final run — no live model
+          calls are made on this demo.
         </p>
       )}
     </form>
