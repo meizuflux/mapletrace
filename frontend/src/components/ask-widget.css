@@ -20,7 +20,7 @@
 }
 @media (min-width: 901px) {
   .case-board-panel:has(> .ask-widget):has(.review-dock.is-open) {
-    --ask-dock: 416px; /* dock 400 + gap 16, as --dock-offset */
+    --ask-dock: var(--review-clearance);
   }
 }
 .ask-widget {

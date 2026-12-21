@@ -3,13 +3,13 @@ export type CitationId = string;
 
 export type NodeType = "person" | "location" | "device" | "event" | "statement";
 
-/** Which part of the pipeline produced a board item (backend/TRACE.md). Independent of certainty. */
+/** Which part of the pipeline produced a board item. Independent of certainty. */
 export type Origin = "record" | "rules" | "ml" | "llm" | "agent";
 
 /** Backend label: `observed` comes straight from records, `inferred` is analysis. */
 export type Certainty = "observed" | "inferred";
 
-/** A photo or video behind a board card (backend/MEDIA.md). */
+/** A photo or video behind a board card. */
 export interface MediaInfo {
   evidenceId: string;
   kind: "photo" | "video";
@@ -28,8 +28,8 @@ export interface MediaInfo {
     text: string;
     observations: Array<{ text: string; frameS?: number | null }>;
     model?: string;
-    origin: Origin;
-    certainty: Certainty;
+    origin: "llm";
+    certainty: "inferred";
   } | null;
 }
 
@@ -300,7 +300,7 @@ export interface UploadOptions {
   analysisMode?: "replay" | "live";
 }
 
-/** Run trace event (backend/TRACE.md). Times are on the replay clock. */
+/** Run trace event. Times are on the replay clock. */
 export type TracePhase = "ingest" | "rules" | "ml" | "llm" | "agent" | "output";
 export interface TraceEvent {
   seq: number;

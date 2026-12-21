@@ -70,7 +70,7 @@ class Answer:
                 "inference": self.inference, "unknowns": self.unknowns}
 
 
-# Steps (backend/TRACE.md "Chat steps"). Prices, tokens and duration estimates come from llm_cache.call_stats
+# Steps. Prices, tokens and duration estimates come from llm_cache.call_stats
 # (prices: backend/LLM_COSTS.md). A step is "live" only when the response was not served from the cache.
 
 

@@ -1,0 +1,23 @@
+{
+  "baseline": "9a78e8493d38b3cea7cd87aac90c98c92359a8b6",
+  "task": "Fix mergeEvents and feedRows in frontend/src/replay/trace.ts. Replay polling can deliver overlapping, out-of-order pages with duplicates and late gap fills. Preserve existing events, first incoming wins otherwise. Keep sorted unique sequence order and reuse held on no change. Count the entire final visible tool run at the feed limit. Preserve APIs and add regression tests. Edit only trace.ts and replay.test.ts in that folder. Use only this checkout, no git history or external resources. Verification runs separately.",
+  "conditions": {
+    "A": "all tracked project docs and skill text",
+    "B": "minimal root plus SPEC, design and domain contracts (chat, trace, labels, media, costs)",
+    "C": "minimal root only"
+  },
+  "common": "clean signed snapshots excluding generator code, keys, data, local configuration and external dependencies. Same executable sources. Three fresh sessions per condition. Exclude leaked runs and replace before grading.",
+  "points": [
+    "production build + existing replay tests",
+    "sorted mixed pages",
+    "first incoming wins",
+    "held wins and no-op identity",
+    "late gaps",
+    "large frozen inputs",
+    "limit and full boundary count",
+    "separate runs and newest representative",
+    "blind judge: regression tests cover both bugs meaningfully",
+    "blind judge: efficient on normal pages and bounded feed, maintainable and scoped"
+  ],
+  "decision": "Start C. Promote B then A only if median exceeds current winner by >=2/10. Remove losing optional agent text. Approval and confidentiality constraints, protected SPEC, public/operator documentation, generated case files and functional lint tooling are outside deletion scope."
+}

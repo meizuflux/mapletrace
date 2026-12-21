@@ -91,53 +91,6 @@ flowchart LR
   out --> api[FastAPI] --> web["React board<br/>story, gaps, insights,<br/>sources, chat, audit"]
 ```
 
-### 1. Ingestion (`backend/mapletrace_ingest`)
-
-- **Safe intake.** The archive is extracted with guards against path traversal, links, encrypted members and zip bombs. Every file is SHA-256 hashed before parsing and stored as a read-only working copy.
-- **Manifest check.** When the bundle has a `MANIFEST.csv`, every listed hash is checked and each file gets its evidence ID (`EV-071`), owner and time basis. On Kestrel, all 57 files parse and all 56 manifest hashes match.
-- **Format detection and parsing.** Formats are identified from content, not extensions, and each decision is stored with its score table and reason. One parser per evidence type handles CSV/JSON logs, CDRs, GPX, KML and Google location history, iCalendar, contacts, EML and mbox (attachments re-ingested), TXT/DOCX/PDF statements and interview transcripts, DNA and lab tables, photos (EXIF) and video and audio containers.
-- **Normalized records.** About 5,600 records on Kestrel. Each carries a `locator` (row, line, page or JSON path) back into its file, a timestamp in UTC with an uncertainty window and a flag for every assumption (time zone assumed, day/month ambiguous, AM/PM inferred), and a reliability label: `recorded` (a machine logged it), `asserted` (a person said it) or `expert_finding` (a lab concluded it).
-- **Entities.** People, phones, emails, devices and accounts are merged only on explicit evidence, such as a contact entry or an unambiguous name form, and every merge is stored with its rule and confidence.
-
-### 2. Classical ML signals (`backend/mapletrace_reason/ml.py`)
-
-Scikit-learn models with fixed seeds, learning only from the case's own evidence. They produce cited **leads**, never conclusions. Signals go to the board and to the agent as leads, but never into the rules stages, so ML can never change a finding, an explanation or a gap.
-
-| Signal | Method |
-| --- | --- |
-| Likely home, work and recurring evening places | DBSCAN with the haversine metric on each person's location points |
-| Days that break a person's routine | IsolationForest on per-day movement profiles |
-| Automated or spam messages versus human ones | TF-IDF + logistic regression, weakly labelled by rules |
-| Name forms that probably belong to one person | Character TF-IDF + agglomerative clustering, gated by name rules |
-
-The rules stage separately fits an IsolationForest per log (each system has its own normal) to flag unusual events, explained by their features.
-
-### 3. Rules and reasoning (`backend/mapletrace_reason`)
-
-Deterministic stages that need no API key and finish in seconds:
-
-- **Findings and key events:** co-location, unusual events, one person in two places at once, notable communication, grouped into key events weighted by how many independent systems recorded them.
-- **Source independence:** repeated information (double exports, copied text, reports restating statements) is detected, so corroboration counts independent origins rather than records.
-- **Claims and contradictions:** statements become structured claims with time windows and are checked against the records. Each contradiction lists the conflicting and consistent records, several possible reasons and the evidence that would resolve it.
-- **Competing explanations:** each key event is scored against alternatives (present, someone else used the credential, an associate, a system error), and the verdict may be "insufficient evidence to choose".
-- **Gaps and next evidence:** typed gaps (missing, failed extraction, conflicting, uncertain) and requests ranked by the gaps they close, how well they separate explanations, urgency and source independence.
-- **Verification:** every citation must resolve to a record whose file hash still matches. Uncited items are dropped, accusatory wording is softened and protected attributes are stripped.
-
-### 4. AI investigator (optional, `--llm`)
-
-A [deepagents](https://github.com/langchain-ai/deepagents) agent (`anthropic:claude-sonnet-5-5` by default; configurable per role in `backend/mapletrace_reason/models.py`) explores the analysis through read-only tools (`search_records`, `get_record`, `list_explanations`, `list_open_questions`, `list_ml_signals`) in an in-memory sandbox with no file system or shell. It can write only through two guarded tools: `record_insight` rejects insights without valid record IDs and caps confidence by the number of independent sources, and `answer_question` can mark a gap partially resolved but never resolved. A verifier subagent checks citations. The configured LLM also extracts claims from statements and describes photos and video frames; image descriptions are labelled as inferred and stay on the media cards.
-
-Model responses are recorded per archive hash in `backend/llm_cache/` and committed, so uploading the Kestrel ZIP replays the agent for free and without a key. The same applies to the case chat's suggested questions.
-
-### 5. The workspace (`frontend/`)
-
-- **Evidence board:** paper cards on a pannable canvas (React Flow) with a minimap, a colour per entity type, solid threads for observed links and dashed threads for inferences and claims. A **story view** opens on the cards that matter; **Full graph** shows everything.
-- **Analysis dock:** key finding, gaps, insights and next evidence, each focusing the board on its cluster.
-- **Insights:** questions, evidence (contradictions, observations, missing periods, uncertain times) and inferences, with each inference tagged by its origin (rules, ML, agent or LLM).
-- **Raw evidence and generalized files:** the original files with the cited row highlighted, and the normalized records table.
-- **Chat:** cited answers about the case, with the agent's tool calls replayed.
-- **Audit trail:** the verified hash chain from ingestion through analysis.
-
 ## Where it's useful
 
 The demo case is a corporate theft, but nothing in the pipeline is specific to policing. MapleTrace fits anyone who must reconcile many sources and defend each conclusion:
@@ -151,7 +104,7 @@ The demo case is a corporate theft, but nothing in the pipeline is specific to p
 
 | | |
 | --- | --- |
-| **Every claim is cited** | Every card, thread, gap and insight cites `{evidence_id, locator}`, such as `EV-071 seq=40162`, and opens the original file at that row. Uncited items are dropped before they reach the board. |
+| **Source inspection** | In Kestrel, each card, thread, gap and insight opens its cited record, such as `EV-071 seq=40162`. On other uploads, a request to recover an unreadable file can have no record to cite. |
 | **Observed and inferred stay apart** | Certainty comes from the backend, not styling guesses: observed threads are solid, inferences long-dashed, claims short-dashed. Insights list cited observations separately from the inference drawn from them. |
 | **Contradictions never conclude someone lied** | Each contradiction offers several possible reasons, with an untrue statement as only one of them. Explanations may return "insufficient evidence", and a gap is never treated as proof. |
 | **Evidence is never altered** | Read-only copies, SHA-256 hashes checked against the manifest, and a hash-chained audit log that `verify` re-checks end to end. |
@@ -159,41 +112,6 @@ The demo case is a corporate theft, but nothing in the pipeline is specific to p
 | **Works without an API key** | Ingestion, rules and ML are deterministic. The AI layer only adds cited claims and insights on top. |
 | **Recorded replays** | Model responses are committed per archive hash, so the demo and the Kestrel upload replay the full run, agent included, at no cost. Replay timing is labelled as recorded or estimated. |
 | **Bias safeguards** | Protected attributes (such as an ID's issuing country or nationality) are never model features and never returned by the API. The Kestrel case contains a deliberate bias trap to test this. ML learns only from the case's own evidence, never from an answer key, and the repository holds none. |
-
-## Tech stack
-
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React 19, TypeScript, Vite, TanStack Query, React Flow (`@xyflow/react`), Vitest, Bun 1.4.4 |
-| API | FastAPI, Uvicorn |
-| Ingestion | Python 3.12 (3.11+), SQLite, Pillow, hachoir, pypdf, python-docx, defusedxml, python-dateutil |
-| Classical ML | NumPy, scikit-learn |
-| AI layer | LangChain deepagents, `init_chat_model` (`langchain-anthropic`, `langchain-google-genai`; default `anthropic:claude-sonnet-5-5`) |
-| Case data | A deterministic Python generator (uv, PEP 723) that builds the fictional Kestrel case byte for byte |
-| Deployment | Docker Compose with Caddy (automatic HTTPS) on a Vultr VM, with daily backups to object storage |
-
-## Repository layout
-
-```
-.
-├── frontend/              React + Vite workspace (board, insights, evidence, chat)
-│   ├── src/api/           CaseApi contract, live HTTP adapter, disposable mock adapter
-│   ├── src/components/    board, layout, review dock, insights, evidence viewer, chat
-│   ├── src/replay/        run replay from the backend trace
-│   └── src/onboarding/    landing page and project manager
-├── backend/
-│   ├── mapletrace_ingest/ ZIP intake, parsers, time normalization, entities, audit chain
-│   ├── mapletrace_reason/ ML signals, rules, contradictions, gaps, LLM investigator, chat
-│   ├── mapletrace_api/    FastAPI service
-│   ├── llm_cache/         recorded model responses (committed)
-│   ├── demo/              finished Kestrel snapshot served by POST /demo
-│   └── tests/             pytest suite, including a full Kestrel ingestion
-├── generator/             deterministic generator for the fictional case
-├── cases/kestrel/         generated evidence, MANIFEST.csv and the upload ZIP
-├── scripts/               Vultr deployment and backups
-├── compose.yaml           optional Docker setup
-└── Makefile               every development target (make help)
-```
 
 ## Quick start
 
@@ -255,14 +173,11 @@ The production deployment at [mapletrace.work](https://mapletrace.work) runs the
 
 | File | Purpose |
 | --- | --- |
-| [AGENTS.md](AGENTS.md) | Rules and durable decisions for contributors and agents |
+| [AGENTS.md](AGENTS.md) | Contributor safeguards |
 | [SPEC.md](SPEC.md) | Product specification (changes need user and team approval) |
 | [frontend/README.md](frontend/README.md) | Frontend development, adapters, routes and structure |
 | [frontend/DESIGN.md](frontend/DESIGN.md) | Design system: brand, tokens, board colours and components |
-| [frontend/CHAT.md](frontend/CHAT.md) | Case chat HTTP contract |
-| [backend/README.md](backend/README.md) | Ingestion, reasoning pipeline, LLM layer and cache, HTTP API |
-| [backend/TRACE.md](backend/TRACE.md) | Run trace contract used by the replay |
-| [backend/MEDIA.md](backend/MEDIA.md) | Photo and video evidence contract |
+| [backend/README.md](backend/README.md) | Local analysis, model configuration and API controls |
 | [backend/LLM_COSTS.md](backend/LLM_COSTS.md) | Measured cost of the LLM analysis and case chat |
 | [generator/README.md](generator/README.md) | Case generator and the rules for changing it |
 | [generator/EVALUATION.md](generator/EVALUATION.md) | Known consistency issues in the generated case |

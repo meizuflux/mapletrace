@@ -24,6 +24,11 @@ class PolicyCheckTests(unittest.TestCase):
     def test_clean_repository_passes(self):
         self.assertEqual(policy.violations(), [])
 
+    def test_product_record_has_no_shadow_copy(self):
+        tracked = [*policy.FROZEN, "SPEC.md", "PRODUCT.md", "frontend/Product.md"]
+        errors = self._check(policy.ROOT, tracked)
+        self.assertEqual([e.split(": ")[-1] for e in errors], tracked[-2:])
+
     def test_fixture_import_boundary_detects_direct_production_import(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
