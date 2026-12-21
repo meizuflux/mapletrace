@@ -251,17 +251,36 @@
 }
 @media (max-width: 540px) {
   .case-board-panel:has(> .ask-widget) {
-    /* inset 12 + Key 72 + gap 8 */
-    --ask-right: 92px;
-    --ask-left: 58px; /* story view: inset 12 + controls 38 + gap 8 */
-  }
-  .case-board-panel:has(> .ask-widget):has(> .replay-chip) {
     --ask-left: 12px;
-    --ask-right: 12px;
-    --ask-bottom: 56px;
+    --ask-right: 98px; /* 12 inset + 36 Key + 6 gap + 36 Fit + 8 gap */
+    --ask-bottom: 12px;
+  }
+  .case-board-panel:has(> .ask-widget):has(> .replay-chip),
+  .case-board-panel:has(> .ask-widget):has(> .replay-chip):has(
+      .canvas-wrap.is-story
+    ) {
+    --ask-left: 12px;
+    --ask-right: 98px;
+    --ask-bottom: 12px;
+  }
+  .ask-box {
+    gap: 5px;
+    min-height: 36px;
+    padding: 3px 4px 3px 9px;
+  }
+  .ask-box input {
+    font-size: 12px;
+  }
+  .ask-suggestions-trigger {
+    width: 22px;
+    height: 24px;
+  }
+  .ask-send {
+    width: 28px;
+    height: 28px;
   }
   /* The full graph's strip is too narrow beside the minimap and controls, so the box spans the board one row
-     above them (inset 12 + the taller of the minimap, published by CanvasMinimap, and the controls 146 + gap 10). */
+     above them (inset 12 + the taller of the minimap, published by CanvasMinimap, and the controls 74 + gap 10). */
   .case-board-panel:has(> .ask-widget):not(:has(.canvas-wrap.is-story)) {
     --ask-left: 12px;
     --ask-right: 12px;

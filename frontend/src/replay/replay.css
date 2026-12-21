@@ -377,8 +377,7 @@
     --replay-inset: 12px;
   }
   .replay-chip {
-    right: calc(var(--replay-inset, 12px) + 74px);
-    font-size: 11px;
+    display: none;
   }
 }
 

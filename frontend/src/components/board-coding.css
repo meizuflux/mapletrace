@@ -334,6 +334,15 @@
   }
 }
 @media (max-width: 540px) {
+  .board-legend-toggle {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .board-legend-label {
+    display: none;
+  }
   /* Two nowrap columns (~300px of labels) exceed the popover's max-width at
      phone widths and spilled outside its border. Stack to one column and
      scroll the popover itself when it is taller than the board allows. */

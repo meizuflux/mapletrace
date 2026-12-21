@@ -356,10 +356,15 @@
 @media (max-width: 540px) {
   .board-toolbar,
   .workspace-topbar {
-    left: 10px;
-    right: 10px;
-    top: 10px;
+    left: 12px;
+    right: 12px;
+    top: 12px;
+    gap: 6px;
     padding: 0;
+  }
+  :is(.board-toolbar, .workspace-topbar) .board-title {
+    margin-left: 42px;
+    padding: 0 10px;
   }
   .navigation-toggle {
     top: 68px;
@@ -367,11 +372,13 @@
     width: 44px;
   }
   .board-actions {
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    width: 100%;
   }
   .board-search {
-    flex-basis: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .board-actions > .text-button {
     flex: 1;
@@ -381,11 +388,28 @@
     --minimap-width: 188px;
     --zoom-gap: 8px;
   }
+  /* Compact single bottom row on phones in Story view: [Ask ... ↑] [Fit] [Key]. */
+  .canvas-wrap.is-story .react-flow__controls {
+    left: auto !important;
+    right: 54px !important;
+    bottom: 12px !important;
+    display: flex;
+    border-radius: 999px;
+  }
+  .canvas-wrap.is-story .react-flow__controls-button.zoom-readout {
+    display: none;
+  }
+  .canvas-wrap.is-story .react-flow__controls-button {
+    width: 36px !important;
+    height: 36px !important;
+    border: 0 !important;
+  }
   .board-legend {
     font-size: 11px;
   }
   .search-feedback {
-    top: calc(var(--topbar-clearance-y, 160px) + 8px);
-    left: 60px;
+    top: calc(var(--topbar-clearance-y, 106px) + 8px);
+    left: 12px;
+    max-width: calc(100% - 24px);
   }
 }

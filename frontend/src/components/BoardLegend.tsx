@@ -194,7 +194,7 @@ export function BoardLegend({
         onClick={() => setPinned((value) => !value)}
       >
         <Shapes size={14} aria-hidden="true" />
-        Key
+        <span className="board-legend-label">Key</span>
       </button>
     </section>
   );

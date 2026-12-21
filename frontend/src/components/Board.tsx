@@ -102,6 +102,27 @@ const isNarrowViewport = () =>
 const isRunPanelOpen = () =>
   typeof document !== "undefined" &&
   !!document.querySelector('.replay-hud[data-finished="false"]');
+// Read the live top-bar clearance so wrapped mobile/tablet toolbars never cover the top Story cards.
+const readTopbarClearance = () => {
+  if (typeof document === "undefined") return 68;
+  const workspace = document.querySelector<HTMLElement>(".case-workspace");
+  const topbar = workspace?.querySelector<HTMLElement>(".board-toolbar");
+  if (workspace && topbar) {
+    const height = topbar.getBoundingClientRect().height;
+    if (height > 0) {
+      const bottomOffset =
+        topbar.getBoundingClientRect().bottom -
+        workspace.getBoundingClientRect().top;
+      return Math.max(68, Math.round(bottomOffset + 16));
+    }
+  }
+  const value = workspace
+    ? parseFloat(
+        getComputedStyle(workspace).getPropertyValue("--topbar-clearance-y"),
+      )
+    : NaN;
+  return Number.isFinite(value) ? Math.max(68, value) : 68;
+};
 
 /** One React Flow thread for an API relationship, shared by both views. */
 function threadEdge(e: EvidenceEdge): Edge<ThreadData> {
@@ -176,6 +197,7 @@ function BoardCanvas({
         runPanelOpen: isRunPanelOpen(),
         isNarrow: isNarrowViewport(),
         dockOpen: dockOpenRef.current,
+        topbarClearance: readTopbarClearance(),
       }),
     [],
   );
@@ -278,6 +300,7 @@ function BoardCanvas({
           runPanelOpen: isRunPanelOpen(),
           isNarrow,
           dockOpen: isDockOpen,
+          topbarClearance: readTopbarClearance(),
         });
 
       const fit = () =>
@@ -523,13 +546,14 @@ function BoardCanvas({
         runPanelOpen: isRunPanelOpen(),
         isNarrow: isNarrowViewport(),
         dockOpen: dockMode !== "closed",
+        topbarClearance: readTopbarClearance(),
       })
     : {
         ...getFocusPadding({
           isNarrow: isNarrowViewport(),
           dockOpen: dockMode !== "closed",
         }),
-        top: "90px" as const,
+        top: `${Math.max(90, readTopbarClearance())}px` as const,
       };
   // An expanded card must be readable whole: once it has grown, pan the view
   // (never the layout) so it sits inside the visible canvas.
@@ -547,6 +571,7 @@ function BoardCanvas({
         runPanelOpen: isRunPanelOpen(),
         isNarrow: isNarrowViewport(),
         dockOpen: dockOpenRef.current,
+        topbarClearance: readTopbarClearance(),
       });
       const bounds = {
         top: area.top + parseFloat(pad.top),
@@ -1080,7 +1105,8 @@ function BoardCanvas({
                   aria-pressed={!storyMode}
                   onClick={() => switchView("full")}
                 >
-                  <Network size={14} aria-hidden="true" /> Full graph
+                  <Network size={14} aria-hidden="true" /> Full
+                  <span className="board-view-long"> graph</span>
                   <span className="board-view-count">{data.nodes.length}</span>
                 </button>
               </div>

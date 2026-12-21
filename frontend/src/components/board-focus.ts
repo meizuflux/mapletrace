@@ -161,21 +161,29 @@ export function getStoryPadding(options: {
   dockOpen?: boolean;
   /** A replay's run panel (340px) is open on the bottom right. */
   runPanelOpen?: boolean;
+  /** Live clearance below the top bar (grows when the toolbar wraps on narrow viewports). */
+  topbarClearance?: number;
 }): { top: PaddingPx; bottom: PaddingPx; left: PaddingPx; right: PaddingPx } {
   const isNarrow = options.isNarrow ?? false;
+  const isPhone =
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 540px)").matches;
   const besideDock = !isNarrow && (options.dockOpen ?? false);
   const runPanelRight = !isNarrow && (options.runPanelOpen ?? false);
+  const top = `${Math.max(68, Math.round(options.topbarClearance ?? 68))}px` as PaddingPx;
   return {
-    top: "68px",
-    bottom: "88px",
-    left: TOOLBAR_CLEARANCE,
+    top,
+    bottom: isPhone ? "64px" : isNarrow ? "96px" : "88px",
+    left: isPhone ? "16px" : isNarrow ? "70px" : TOOLBAR_CLEARANCE,
     right: besideDock
       ? runPanelRight
         ? "788px"
         : "470px"
       : runPanelRight
         ? "372px"
-        : "72px",
+        : isNarrow
+          ? "16px"
+          : "72px",
   };
 }
 

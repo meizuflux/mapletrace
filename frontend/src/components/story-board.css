@@ -604,6 +604,15 @@
   border-radius: 3px;
 }
 
+@media (max-width: 540px) {
+  .board-view-switch button {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .board-view-long {
+    display: none;
+  }
+}
 @media (max-width: 700px) {
   .board-view-switch {
     max-width: 100%;
