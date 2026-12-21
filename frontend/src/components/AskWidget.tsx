@@ -39,6 +39,8 @@ export function AskWidget({
   const chat = useCaseChat(caseId, { enabled });
   const [draft, setDraft] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const suggestionsId = useId();
   const available = enabled && chat.status?.available === true;
   const freeFormEnabled = available && chat.live;
@@ -47,6 +49,7 @@ export function AskWidget({
   );
   const hasSuggestions = available && suggestions.length > 0;
   const canSend = Boolean(draft.trim()) && freeFormEnabled;
+  const suggestionsOpen = hasSuggestions && !dismissed && (showSuggestions || hovered);
 
   const submit = (text: string, recordedSuggestion = false) => {
     if (
@@ -61,6 +64,7 @@ export function AskWidget({
     ) {
       setDraft("");
       setShowSuggestions(false);
+      setDismissed(false);
     }
   };
 
@@ -68,7 +72,24 @@ export function AskWidget({
     <form
       className="ask-widget"
       aria-label="Ask a question"
-      data-suggestions-open={showSuggestions}
+      data-suggestions-open={suggestionsOpen}
+      data-suggestions-dismissed={dismissed}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") {
+          setHovered(false);
+          setDismissed(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && suggestionsOpen) {
+          event.stopPropagation();
+          setShowSuggestions(false);
+          setDismissed(true);
+        }
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         submit(draft);
@@ -120,10 +141,23 @@ export function AskWidget({
           <button
             type="button"
             className="ask-suggestions-trigger"
-            aria-label="Suggested questions"
-            aria-expanded={showSuggestions}
+            aria-label={
+              suggestionsOpen
+                ? "Hide suggested questions"
+                : "Suggested questions"
+            }
+            aria-expanded={suggestionsOpen}
             aria-controls={suggestionsId}
-            onClick={() => setShowSuggestions((open) => !open)}
+            onClick={(event) => {
+              if (suggestionsOpen) {
+                setShowSuggestions(false);
+                setDismissed(true);
+                event.currentTarget.blur();
+              } else {
+                setDismissed(false);
+                setShowSuggestions(true);
+              }
+            }}
           >
             <ChevronUp size={15} aria-hidden="true" />
           </button>

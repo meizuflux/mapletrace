@@ -77,15 +77,15 @@
     opacity 0.14s ease-out,
     transform 0.18s cubic-bezier(0.4, 0, 1, 1);
 }
-.ask-widget:hover .ask-chips,
-.ask-widget:focus-within .ask-chips,
+.ask-widget:not([data-suggestions-dismissed="true"]):hover .ask-chips,
+.ask-widget:not([data-suggestions-dismissed="true"]):focus-within .ask-chips,
 .ask-widget[data-suggestions-open="true"] .ask-chips {
   pointer-events: auto;
   visibility: visible;
   transition: visibility 0s linear 0s;
 }
-.ask-widget:hover .ask-chips li,
-.ask-widget:focus-within .ask-chips li,
+.ask-widget:not([data-suggestions-dismissed="true"]):hover .ask-chips li,
+.ask-widget:not([data-suggestions-dismissed="true"]):focus-within .ask-chips li,
 .ask-widget[data-suggestions-open="true"] .ask-chips li {
   opacity: 1;
   transform: none;
@@ -183,8 +183,10 @@
   color: var(--text);
   background: #ffffff14;
 }
-.ask-widget:hover .ask-suggestions-trigger,
-.ask-widget:focus-within .ask-suggestions-trigger,
+.ask-widget:not([data-suggestions-dismissed="true"]):hover
+  .ask-suggestions-trigger,
+.ask-widget:not([data-suggestions-dismissed="true"]):focus-within
+  .ask-suggestions-trigger,
 .ask-widget[data-suggestions-open="true"] .ask-suggestions-trigger {
   color: var(--text);
   transform: rotate(180deg);
