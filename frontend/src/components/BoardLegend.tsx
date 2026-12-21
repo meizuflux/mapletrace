@@ -18,7 +18,7 @@ import { cardIcons } from "./EvidenceNode";
 
 /**
  * Key to the board's color coding; lists only what this case contains.
- * A compact "Key" button opens it as a small popover above the button.
+ * A compact "Key" button reveals it as a popover on hover, focus, or click.
  * `yield` closes it while the review dock opens, so the board keeps its
  * visible area.
  */
@@ -31,20 +31,33 @@ export function BoardLegend({
   edges: EvidenceEdge[];
   yield?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<number | null>(null);
+  const open = pinned || hovered;
+  const clearCloseTimer = () => {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  };
   useEffect(() => {
-    if (yieldSpace) setOpen(false);
+    if (yieldSpace) {
+      setPinned(false);
+      setHovered(false);
+    }
   }, [yieldSpace]);
+  useEffect(() => clearCloseTimer, []);
   useEffect(() => {
-    if (!open) return;
+    if (!pinned) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) setPinned(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
+  }, [pinned]);
   const kinds = new Set(nodes.map((node) => cardKind(node.type)));
   const categories = new Set(edges.map((edge) => threadCategory(edge.type)));
   const relationKinds = new Set(
@@ -62,11 +75,20 @@ export function BoardLegend({
       className="board-legend nopan nodrag nowheel"
       data-open={open}
       aria-label="Board key"
+      onMouseEnter={() => {
+        clearCloseTimer();
+        setHovered(true);
+      }}
+      onMouseLeave={() => {
+        clearCloseTimer();
+        closeTimer.current = window.setTimeout(() => setHovered(false), 120);
+      }}
       onKeyDown={(event) => {
         // Escape closes the key only; it must not also close the inspector.
         if (event.key === "Escape" && open) {
           event.stopPropagation();
-          setOpen(false);
+          setPinned(false);
+          setHovered(false);
           toggleRef.current?.focus();
         }
       }}
@@ -76,7 +98,7 @@ export function BoardLegend({
         className="board-legend-body"
         role="group"
         aria-label="Colour key"
-        hidden={!open}
+        aria-hidden={!open}
       >
         <div className="board-legend-row">
           <h3>Cards</h3>
@@ -169,12 +191,7 @@ export function BoardLegend({
         className="board-legend-toggle"
         aria-expanded={open}
         aria-controls="board-legend-body"
-        title={
-          open
-            ? "Hide the colour key"
-            : "Show what card colours and thread styles mean"
-        }
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setPinned((value) => !value)}
       >
         <Shapes size={14} aria-hidden="true" />
         Key
