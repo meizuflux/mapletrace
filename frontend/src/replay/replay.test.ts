@@ -10,7 +10,6 @@ import {
   describeEvent,
   formatCost,
   formatDuration,
-  formatSpeed,
   mergeEvents,
   modelWaitCapMs,
   paceAtWall,
@@ -94,9 +93,6 @@ describe("trace helpers", () => {
     expect(formatDuration(292_000)).toBe("4:52");
     expect(formatCost(1.3)).toBe("$1.30");
     expect(formatCost(0.0123)).toBe("$0.012");
-    expect(formatSpeed(23.4)).toBe("23×");
-    expect(formatSpeed(1.25)).toBe("1.3×");
-    expect(formatSpeed(0.117)).toBe("0.12×");
   });
 });
 

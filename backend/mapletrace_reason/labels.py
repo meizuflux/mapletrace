@@ -62,9 +62,6 @@ class Directory:
                 self.by_id.setdefault(p.id, p)
                 self.by_name.setdefault(p.name.casefold(), p)
 
-    def __bool__(self) -> bool:
-        return bool(self.by_id)
-
     def find(self, value) -> Place | None:
         if not isinstance(value, str) or not value:
             return None

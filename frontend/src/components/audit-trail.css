@@ -302,7 +302,6 @@
   font:
     11px "IBM Plex Mono",
     monospace;
-  cursor: pointer;
 }
 .audit-cite:hover {
   background: var(--brand-hover);

@@ -43,8 +43,6 @@ import {
   type Point,
 } from "./minimap-geometry";
 
-export { clampViewToContent } from "./minimap-geometry";
-
 export function nodeSize(node: Node) {
   return {
     width: node.measured?.width ?? node.width ?? PIN_WIDTH,

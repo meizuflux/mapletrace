@@ -19,8 +19,6 @@ import threading
 import time
 from pathlib import Path
 
-PHASES = ("ingest", "rules", "ml", "llm", "agent", "output")
-
 
 def short(value, limit: int = 120):
     """Copy of an arguments object with long strings truncated, for `agent_tool.args`."""
@@ -45,7 +43,6 @@ class TraceWriter:
             self._seq = sum(1 for line in self.path.read_text(encoding="utf-8").splitlines() if line.strip())
         self._phase: tuple[str, str, float] | None = None   # (phase, label, started tMs)
         self.totals = {"llmCalls": 0, "toolCalls": 0, "costUsd": 0.0, "unpricedCalls": 0}
-        self.replayed = self.estimated = 0
         self.finished = False
 
     # ------------------------------------------------------------------ clock
@@ -101,9 +98,6 @@ class TraceWriter:
             self.totals["costUsd"] += stats["costUsd"]
             if stats.get("costSource") == "unpriced":
                 self.totals["unpricedCalls"] += 1
-            if replayed:
-                self.replayed += 1
-                self.estimated += stats["durationSource"] == "estimated"
             self.emit("agent" if purpose != "claim_extraction" else "llm", "llm_call", t_ms, purpose=purpose, model=model,
                       **stats, replayed=replayed, **({"startMs": start_ms} if start_ms is not None else {}))
 

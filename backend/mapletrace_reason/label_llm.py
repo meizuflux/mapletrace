@@ -28,7 +28,6 @@ from .vision import VisionCache
 if TYPE_CHECKING:
     from .models import ModelSpec
 
-DEFAULT_MODEL = "claude-haiku-5-5"
 MAX_SUMMARY = 300
 PROMPT = """You write display text for one card on an evidence board used by a case reviewer. The card's data is
 below. Rewrite it for a person who does not know the system's codes.
