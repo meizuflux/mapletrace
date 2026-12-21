@@ -200,11 +200,11 @@ export function CanvasMinimap({ frameNodes }: { frameNodes?: Node[] } = {}) {
               : null;
     if (!delta) return;
     event.preventDefault();
-    // Arrow keys move within the pins, or the pins plus wherever the view already is.
+    // Arrow keys can centre on any edge of the pins so nothing stays trapped under overlays.
     moveTo(
       clampViewToContent(
         { ...current, x: current.x + delta.x, y: current.y + delta.y },
-        unionBounds(currentPins, current),
+        currentPins,
       ),
       180,
     );
@@ -249,15 +249,19 @@ export function CanvasMinimap({ frameNodes }: { frameNodes?: Node[] } = {}) {
             event.clientY,
             event.currentTarget,
           );
-          const { view: current, frame: currentFrame } = latest.current;
+          const { view: current, pins: currentPins } = latest.current;
           const offset = grabOffset(current, pointer);
-          // Freeze the framing so the map holds still under the pointer; the
-          // drag stays within what the map shows (the pins, plus the view if it
-          // was already past them).
-          const bounds = currentFrame.content;
-          drag.current = { offset, pointerId: event.pointerId, bounds };
-          setFrozen(bounds);
-          moveTo(dragView(current, pointer, offset, bounds));
+          // Freeze the framing at the press so the map holds still under the pointer;
+          // dragging clamps against the pins (with half-viewport margin to clear docks/chrome)
+          // so repeated drags never expand the map indefinitely.
+          const frozenBounds = unionBounds(currentPins, current);
+          drag.current = {
+            offset,
+            pointerId: event.pointerId,
+            bounds: currentPins,
+          };
+          setFrozen(frozenBounds);
+          moveTo(dragView(current, pointer, offset, currentPins));
         }}
         onPointerMove={(event) => {
           if (drag.current?.pointerId !== event.pointerId) return;

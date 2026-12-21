@@ -6,8 +6,9 @@ import {
   History,
   Lightbulb,
   MessageSquare,
-  PanelLeftClose,
   PanelLeftOpen,
+  Pin,
+  PinOff,
   ScanText,
 } from "lucide-react";
 import type { CaseData } from "../api/types";
@@ -19,7 +20,6 @@ import {
   type WorkspaceView,
 } from "../routing";
 import { isMock } from "../api/client";
-import { formatCaseSubtitle } from "./presentation";
 import { EvidenceBrowser } from "./EvidenceBrowser";
 import { RecordsBrowser } from "./RecordsBrowser";
 import { RawEvidence } from "./RawEvidence";
@@ -39,21 +39,43 @@ const views = [
   { id: "audit", label: "Audit trail", icon: History },
 ] as const;
 
-/** The case heading shared by the evidence board's top bar and the section pages. */
+/** The brand mark and case heading shared by the evidence board and the section pages. */
 export function CaseTitle({
   title,
-  subtitle,
+  section,
+  onHome,
 }: {
   title: string;
-  subtitle: string;
+  section?: string;
+  onHome?: () => void;
 }) {
   return (
     <div className="board-title">
       <div className="case-title-line">
-        <span className="case-eyebrow">Investigation</span>
+        <a
+          className="case-brand"
+          href="/"
+          aria-label="MapleTrace home"
+          onClick={(event) => {
+            if (
+              !onHome ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              event.button !== 0
+            )
+              return;
+            event.preventDefault();
+            onHome();
+          }}
+        >
+          <BrandMark size={16} />
+          <span>MapleTrace</span>
+        </a>
         <h1>{title}</h1>
+        {section && <span className="case-section-label">{section}</span>}
       </div>
-      <span>{subtitle}</span>
     </div>
   );
 }
@@ -83,8 +105,19 @@ export function CaseWorkspace({
   children: ReactNode;
 }) {
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [toolbarExpanded, setToolbarExpanded] = useState(false);
+  const [toolbarPinned, setToolbarPinned] = useState(false);
+  const [toolbarHovered, setToolbarHovered] = useState(false);
+  const suppressHover = useRef(false);
+  const toolbarHoverTimer = useRef<number | null>(null);
+  const toolbarExpanded = toolbarPinned || toolbarHovered;
   const toolbarToggle = useRef<HTMLButtonElement>(null);
+  const clearToolbarTimer = () => {
+    if (toolbarHoverTimer.current !== null) {
+      window.clearTimeout(toolbarHoverTimer.current);
+      toolbarHoverTimer.current = null;
+    }
+  };
+  useEffect(() => clearToolbarTimer, []);
   const workspaceRef = useRef<HTMLDivElement>(null);
   // React Flow needs a visible container for its initial fit. Retain it after
   // the first visit so later section changes preserve pan, zoom and selection.
@@ -221,12 +254,29 @@ export function CaseWorkspace({
       <aside
         className="case-toolbar"
         data-expanded={toolbarExpanded}
+        data-pinned={toolbarPinned}
         aria-label="Workspace toolbar"
+        onMouseEnter={() => {
+          if (suppressHover.current) return;
+          clearToolbarTimer();
+          setToolbarHovered(true);
+        }}
+        onMouseLeave={() => {
+          suppressHover.current = false;
+          clearToolbarTimer();
+          toolbarHoverTimer.current = window.setTimeout(
+            () => setToolbarHovered(false),
+            120,
+          );
+        }}
         onKeyDown={(event) => {
           if (event.key === "Escape" && toolbarExpanded) {
             event.preventDefault();
             event.stopPropagation();
-            setToolbarExpanded(false);
+            clearToolbarTimer();
+            suppressHover.current = true;
+            setToolbarPinned(false);
+            setToolbarHovered(false);
             toolbarToggle.current?.focus();
           }
         }}
@@ -237,23 +287,34 @@ export function CaseWorkspace({
             className="case-toolbar-toggle"
             type="button"
             aria-label={
-              toolbarExpanded
-                ? "Collapse workspace toolbar"
-                : "Expand workspace toolbar"
+              toolbarPinned
+                ? "Unpin workspace toolbar"
+                : "Pin workspace toolbar open"
             }
-            title={toolbarExpanded ? "Collapse toolbar" : "Expand toolbar"}
             aria-expanded={toolbarExpanded}
             aria-controls="case-toolbar-content"
-            onClick={() => setToolbarExpanded((expanded) => !expanded)}
+            onClick={() => {
+              clearToolbarTimer();
+              if (toolbarPinned) {
+                suppressHover.current = true;
+                setToolbarPinned(false);
+                setToolbarHovered(false);
+              } else {
+                suppressHover.current = false;
+                setToolbarPinned(true);
+              }
+            }}
           >
-            {toolbarExpanded ? (
-              <PanelLeftClose size={16} />
+            {toolbarPinned ? (
+              <PinOff size={15} />
+            ) : toolbarHovered ? (
+              <Pin size={15} />
             ) : (
               <PanelLeftOpen size={16} />
             )}
           </button>
-          <span className="case-toolbar-caption" hidden={!toolbarExpanded}>
-            <BrandMark size={16} /> MapleTrace
+          <span className="case-toolbar-caption" aria-hidden={!toolbarExpanded}>
+            Menu
           </span>
         </div>
         <div id="case-toolbar-content" className="case-toolbar-content">
@@ -264,7 +325,6 @@ export function CaseWorkspace({
                 href={casePath(data.id, id)}
                 aria-current={view === id ? "page" : undefined}
                 aria-label={label}
-                title={!toolbarExpanded ? label : undefined}
                 onClick={(event) => {
                   if (
                     event.metaKey ||
@@ -275,12 +335,18 @@ export function CaseWorkspace({
                     return;
                   event.preventDefault();
                   navigate(casePath(data.id, id));
-                  if (window.matchMedia("(max-width: 640px)").matches)
-                    setToolbarExpanded(false);
+                  if (!toolbarPinned) {
+                    clearToolbarTimer();
+                    suppressHover.current = true;
+                    setToolbarHovered(false);
+                  } else if (window.matchMedia("(max-width: 640px)").matches) {
+                    setToolbarPinned(false);
+                    setToolbarHovered(false);
+                  }
                 }}
               >
                 <Icon size={16} aria-hidden="true" />
-                <span hidden={!toolbarExpanded}>{label}</span>
+                <span aria-hidden={!toolbarExpanded}>{label}</span>
               </a>
             ))}
           </nav>
@@ -291,7 +357,6 @@ export function CaseWorkspace({
             <a
               href="/projects"
               aria-label="All projects"
-              title={!toolbarExpanded ? "All projects" : undefined}
               onClick={(event) => {
                 if (
                   event.metaKey ||
@@ -305,7 +370,7 @@ export function CaseWorkspace({
               }}
             >
               <FolderOpen size={16} aria-hidden="true" />
-              <span hidden={!toolbarExpanded}>All projects</span>
+              <span aria-hidden={!toolbarExpanded}>All projects</span>
             </a>
           </nav>
         </div>
@@ -314,7 +379,8 @@ export function CaseWorkspace({
         <header className="workspace-topbar">
           <CaseTitle
             title={projectName || data.title}
-            subtitle={`${formatCaseSubtitle(data.subtitle, data.timezone)} · ${views.find((v) => v.id === view)?.label}`}
+            section={views.find((v) => v.id === view)?.label}
+            onHome={() => navigate("/")}
           />
         </header>
       )}

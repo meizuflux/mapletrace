@@ -66,7 +66,6 @@ import {
 } from "./board-colors";
 import { BoardLegend } from "./BoardLegend";
 import { FirstRunHint } from "./FirstRunHint";
-import { formatCaseSubtitle } from "./presentation";
 import {
   getFocusFitOptions,
   getFocusPadding,
@@ -100,9 +99,31 @@ const edgeTypes = { thread: ThreadEdge };
 const isNarrowViewport = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(max-width: 900px)").matches;
-// A replay's expanded run panel covers the left of the board; story fits make room for it.
+// Only an active replay run makes room on the canvas; clicking the finished summary opens a lightweight popover.
 const isRunPanelOpen = () =>
-  typeof document !== "undefined" && !!document.querySelector(".replay-hud");
+  typeof document !== "undefined" &&
+  !!document.querySelector('.replay-hud[data-finished="false"]');
+// Read the live top-bar clearance so wrapped mobile/tablet toolbars never cover the top Story cards.
+const readTopbarClearance = () => {
+  if (typeof document === "undefined") return 68;
+  const workspace = document.querySelector<HTMLElement>(".case-workspace");
+  const topbar = workspace?.querySelector<HTMLElement>(".board-toolbar");
+  if (workspace && topbar) {
+    const height = topbar.getBoundingClientRect().height;
+    if (height > 0) {
+      const bottomOffset =
+        topbar.getBoundingClientRect().bottom -
+        workspace.getBoundingClientRect().top;
+      return Math.max(68, Math.round(bottomOffset + 16));
+    }
+  }
+  const value = workspace
+    ? parseFloat(
+        getComputedStyle(workspace).getPropertyValue("--topbar-clearance-y"),
+      )
+    : NaN;
+  return Number.isFinite(value) ? Math.max(68, value) : 68;
+};
 
 /** One React Flow thread for an API relationship, shared by both views. */
 function threadEdge(e: EvidenceEdge): Edge<ThreadData> {
@@ -177,6 +198,7 @@ function BoardCanvas({
         runPanelOpen: isRunPanelOpen(),
         isNarrow: isNarrowViewport(),
         dockOpen: dockOpenRef.current,
+        topbarClearance: readTopbarClearance(),
       }),
     [],
   );
@@ -279,6 +301,7 @@ function BoardCanvas({
           runPanelOpen: isRunPanelOpen(),
           isNarrow,
           dockOpen: isDockOpen,
+          topbarClearance: readTopbarClearance(),
         });
 
       const fit = () =>
@@ -526,13 +549,14 @@ function BoardCanvas({
         runPanelOpen: isRunPanelOpen(),
         isNarrow: isNarrowViewport(),
         dockOpen: dockMode !== "closed",
+        topbarClearance: readTopbarClearance(),
       })
     : {
         ...getFocusPadding({
           isNarrow: isNarrowViewport(),
           dockOpen: dockMode !== "closed",
         }),
-        top: "90px" as const,
+        top: `${Math.max(90, readTopbarClearance())}px` as const,
       };
   // An expanded card must be readable whole: once it has grown, pan the view
   // (never the layout) so it sits inside the visible canvas.
@@ -550,6 +574,7 @@ function BoardCanvas({
         runPanelOpen: isRunPanelOpen(),
         isNarrow: isNarrowViewport(),
         dockOpen: dockOpenRef.current,
+        topbarClearance: readTopbarClearance(),
       });
       const bounds = {
         top: area.top + parseFloat(pad.top),
@@ -1052,10 +1077,10 @@ function BoardCanvas({
     const bounds = boundsOf(
       nodes.map((node) => ({ ...node.position, ...nodeSize(node) })),
     );
-    // Leave room on the left for the run panel.
+    // Leave room on the right for the run panel.
     const panel = bounds.width * 0.3;
     void fitBounds(
-      { ...bounds, x: bounds.x - panel, width: bounds.width + panel },
+      { ...bounds, width: bounds.width + panel },
       { padding: 0.08, duration: 400 },
     );
   }, [growing, flowReady, active, dockMode, fitBounds, nodes, layoutData]);
@@ -1064,10 +1089,35 @@ function BoardCanvas({
       <div className="workspace">
         <div className="board-area">
           <div className="board-toolbar">
-            <CaseTitle
-              title={projectName || data.title}
-              subtitle={formatCaseSubtitle(data.subtitle, data.timezone)}
-            />
+            <CaseTitle title={projectName || data.title} />
+            {story && !growing && (
+              <div
+                className="board-view-switch"
+                role="group"
+                aria-label="Board view"
+              >
+                <button
+                  type="button"
+                  aria-pressed={storyMode}
+                  title={`${story.reason} ${storyVisibleIds.size - groups.length} of ${data.nodes.length} cards on the board.`}
+                  onClick={() => switchView("story")}
+                >
+                  <Focus size={14} aria-hidden="true" /> Story
+                  <span className="board-view-count">
+                    {storyVisibleIds.size - groups.length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={!storyMode}
+                  onClick={() => switchView("full")}
+                >
+                  <Network size={14} aria-hidden="true" /> Full
+                  <span className="board-view-long"> graph</span>
+                  <span className="board-view-count">{data.nodes.length}</span>
+                </button>
+              </div>
+            )}
             <div className="board-actions">
               <label className="board-search">
                 <Search size={14} />
@@ -1186,6 +1236,7 @@ function BoardCanvas({
             >
               <Controls
                 position="bottom-right"
+                showZoom={false}
                 showInteractive={false}
                 fitViewOptions={{ padding: fitPadding, ...fitZoom }}
               >
@@ -1194,33 +1245,6 @@ function BoardCanvas({
               {!storyMode && <CanvasMinimap frameNodes={nodes} />}
               <ZoomLevelWatcher onFarChange={setFarZoom} />
             </ReactFlow>
-            {story && !growing && (
-              <div
-                className="board-view-switch"
-                role="group"
-                aria-label="Board view"
-              >
-                <button
-                  type="button"
-                  aria-pressed={storyMode}
-                  title={`${story.reason} ${storyVisibleIds.size - groups.length} of ${data.nodes.length} cards on the board.`}
-                  onClick={() => switchView("story")}
-                >
-                  <Focus size={14} aria-hidden="true" /> Story
-                  <span className="board-view-count">
-                    {storyVisibleIds.size - groups.length}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={!storyMode}
-                  onClick={() => switchView("full")}
-                >
-                  <Network size={14} aria-hidden="true" /> Full graph
-                  <span className="board-view-count">{data.nodes.length}</span>
-                </button>
-              </div>
-            )}
             {search.trim() && (
               <div className="search-feedback" role="status">
                 {matchingNodes.length

@@ -1,12 +1,13 @@
-/* Case analysis entries in the top bar: one segment per kind of analysis. */
+/* Case analysis entries in the floating top-right cluster: one segment per kind of analysis. */
 .analysis-entries {
   display: flex;
   align-items: stretch;
-  min-height: 36px;
-  border: 1px solid #385675;
-  border-radius: var(--radius);
+  height: 36px;
+  border: 1px solid var(--chrome-border);
+  border-radius: 8px;
   overflow: hidden;
-  background: #161f28;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 .analysis-entry {
   display: inline-flex;
@@ -76,14 +77,15 @@
 }
 @media (max-width: 540px) {
   .analysis-entries {
-    flex: 1 1 100%;
+    flex: 0 0 auto;
     min-width: 0;
   }
   .analysis-entry {
-    flex: 1;
+    flex: 0 0 auto;
     min-width: 0;
     justify-content: center;
-    padding: 0 6px;
+    gap: 5px;
+    padding: 0 8px;
   }
   /* Three labelled entries ("Next evidence" alone needs ~150px) exceed a
      390px bar shared equally, and overflow:hidden clipped them. Drop the

@@ -154,15 +154,14 @@ function clampSpan(
 ) {
   const span = Math.max(size, 0);
   const contentSpan = Math.max(contentSize, 1);
-  // A view larger than the pins may slide only until the pins touch its edge.
-  // A smaller view stays inside the pins, so the minimap cannot leave the board.
-  if (span >= contentSpan) {
-    return clamp(origin, contentOrigin + contentSpan - span, contentOrigin);
-  }
-  return clamp(origin, contentOrigin, contentOrigin + contentSpan - span);
+  // Allow the viewport centre to reach every edge of the content bounds so
+  // cards near the perimeter can be pulled clear of floating chrome or docks.
+  const min = contentOrigin - span / 2;
+  const max = contentOrigin + contentSpan - span / 2;
+  return clamp(origin, min, max);
 }
 
-/** Keep a minimap-driven viewport over the framed content. Canvas panning is not clamped. */
+/** Keep a minimap-driven viewport able to centre on any point in the framed bounds. */
 export function clampViewToContent(view: Bounds, content: Bounds) {
   return {
     x: clampSpan(view.x, view.width, content.x, content.width),

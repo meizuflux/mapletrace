@@ -1,5 +1,6 @@
 .case-workspace {
-  --topbar-clearance-y: 68px;
+  --topbar-clearance-y: 64px;
+  --topbar-height: 38px;
   --toolbar-clearance: 80px;
   position: relative;
   height: 100dvh;
@@ -10,12 +11,13 @@
 .case-toolbar {
   position: absolute;
   z-index: 30;
-  top: var(--topbar-clearance-y, 68px);
+  top: var(--topbar-clearance-y, 64px);
   left: 16px;
   width: 48px;
-  max-height: calc(100dvh - var(--topbar-clearance-y, 68px) - 16px);
+  max-height: calc(100dvh - var(--topbar-clearance-y, 64px) - 16px);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--chrome-border);
   border-radius: 6px;
@@ -23,7 +25,7 @@
   transition:
     top 0.15s ease,
     max-height 0.15s ease,
-    width 0.15s ease;
+    width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .case-toolbar[data-expanded="true"] {
   width: min(192px, calc(100vw - 32px));
@@ -50,7 +52,7 @@
   color: var(--text);
   background: #ffffff0c;
 }
-/* Expanded header: the product mark and name (the mark is for dark surfaces, as here). */
+/* Expanded header label; fades in smoothly as the rail widens. */
 .case-toolbar-caption {
   display: inline-flex;
   align-items: center;
@@ -60,6 +62,18 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.16s ease;
+}
+.case-toolbar[data-expanded="true"] .case-toolbar-caption {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.16s ease 0.04s,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
 }
 .case-toolbar-caption .brand-mark {
   flex-shrink: 0;
@@ -67,6 +81,7 @@
 .case-toolbar-content {
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 5px;
 }
 .case-toolbar nav {
@@ -86,6 +101,21 @@
   font-size: 12px;
   line-height: 18px;
   white-space: nowrap;
+  overflow: hidden;
+}
+.case-toolbar a span {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.16s ease;
+}
+.case-toolbar[data-expanded="true"] a span {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.16s ease 0.04s,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
 }
 .case-toolbar a svg {
   flex-shrink: 0;
@@ -123,7 +153,7 @@
 }
 .case-content-panel {
   position: absolute;
-  top: var(--topbar-clearance-y, 68px);
+  top: var(--topbar-clearance-y, 66px);
   left: var(--toolbar-clearance);
   right: 16px;
   bottom: 16px;
@@ -151,7 +181,8 @@
     max-height 0.15s ease;
 }
 @media (min-width: 901px) {
-  .case-workspace:has(.case-toolbar[data-expanded="true"]) {
+  /* Only a pinned toolbar pushes content aside; hover overlays smoothly without shifting the page. */
+  .case-workspace:has(.case-toolbar[data-pinned="true"]) {
     --toolbar-clearance: 224px;
   }
   .case-panels:has(> .section-inspector) .case-content-panel {
@@ -195,51 +226,93 @@
     border-left: 1px solid var(--line);
   }
 }
+@media (max-width: 540px) {
+  .case-workspace {
+    --toolbar-left: 12px;
+    --toolbar-clearance: 12px;
+  }
+  .case-toolbar {
+    top: 12px;
+    left: 12px;
+    z-index: 35;
+    width: 36px;
+    max-height: calc(100dvh - 24px);
+    border-radius: 8px;
+  }
+  .case-toolbar[data-expanded="false"] .case-toolbar-header {
+    padding: 0;
+    border-bottom: 0;
+  }
+  .case-toolbar[data-expanded="false"] .case-toolbar-toggle {
+    width: 34px;
+    height: 34px;
+  }
+  .case-toolbar[data-expanded="false"] .case-toolbar-content,
+  .case-toolbar[data-expanded="false"] .case-toolbar-caption {
+    display: none;
+  }
+  .case-toolbar[data-expanded="true"] {
+    width: min(216px, calc(100vw - 24px));
+  }
+  .case-brand span {
+    display: none;
+  }
+  .case-brand {
+    padding-right: 8px;
+  }
+  .case-content-panel {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .case-board-panel .review-dock {
+    margin-left: 0;
+    border-left: 0;
+  }
+}
 
-/* Case heading: a quiet "Investigation" eyebrow before the single case h1. */
+/* Case heading: MapleTrace brand mark and name, divider, then the single case h1. */
 .case-title-line {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
-.case-eyebrow {
+.case-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   flex-shrink: 0;
-  padding-right: 8px;
+  padding-right: 10px;
   border-right: 1px solid var(--chrome-border);
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 550;
-  letter-spacing: 0.06em;
-  line-height: 14px;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: 3px;
+  transition: color 0.16s ease;
+}
+.case-brand:hover {
+  color: var(--text);
+}
+.case-brand .brand-mark {
+  flex-shrink: 0;
 }
 .case-title-line h1 {
   min-width: 0;
+  color: var(--text);
+}
+.case-section-label {
+  flex-shrink: 0;
+  padding-left: 10px;
+  border-left: 1px solid var(--chrome-border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-/* The run summary and run panel sit beside the floating toolbar, so they move
-   right while it is expanded instead of hiding under it. */
-.case-workspace:has(.case-toolbar[data-expanded="true"])
-  :is(.replay-hud, .replay-chip) {
-  left: calc(var(--toolbar-left, 16px) + min(192px, 100vw - 32px) + 12px);
-  max-width: calc(
-    100% - var(--toolbar-left, 16px) - min(192px, 100vw - 32px) - 28px
-  );
-  transition: left 0.15s ease;
-}
-/* Pushed right, the run summary would meet the centred Story / Full graph switch, so the switch drops one row,
-   as it does on narrow boards. */
-.case-workspace:has(.case-toolbar[data-expanded="true"]):has(
-    .replay-chip,
-    .replay-hud
-  )
-  .board-view-switch {
-  top: calc(var(--topbar-clearance-y, 68px) + 46px);
-}
-/* The run panel ends above the minimap, which shares the left of the board with it. */
-.case-board-panel:has(.board-minimap) .replay-hud {
-  max-height: calc(
-    100% - var(--topbar-clearance-y, 68px) - var(--minimap-height, 176px) - 32px
-  );
-}
+/* The run panel opens directly above the bottom-right pill, clear of the minimap and left toolbar. */

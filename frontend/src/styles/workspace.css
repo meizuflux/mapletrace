@@ -38,44 +38,49 @@
 .canvas-wrap .react-flow__pane:active {
   cursor: grabbing;
 }
+/* Board and section pages share the exact same top-row inset, height and flat surface so persistent
+   chrome never shifts or changes padding when switching views. */
 .board-toolbar,
 .workspace-topbar {
   position: absolute;
   z-index: 20;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 14px;
+  left: 16px;
+  right: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  min-height: 52px;
-  padding: 0 20px;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--chrome-border);
-  border-radius: 0;
-  background: var(--glass-fill), var(--surface);
+  background: transparent;
   box-shadow: none;
+  pointer-events: none;
+}
+:is(.board-toolbar, .workspace-topbar) > * {
+  pointer-events: auto;
+}
+:is(.board-toolbar, .workspace-topbar) .board-title {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--chrome-border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 .board-title {
   min-width: 0;
 }
 .board-title h1 {
-  font-size: 15px;
-  font-weight: 550;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-.board-title > span {
-  display: block;
-  max-width: 460px;
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .board-actions {
   display: flex;
@@ -93,12 +98,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  min-height: 36px;
+  border: 1px solid var(--chrome-border);
+  border-radius: 8px;
+  height: 36px;
   padding: 0 10px;
   color: var(--muted);
-  background: var(--field);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 .board-search:focus-within {
   outline: 2px solid var(--focus-ring);
@@ -107,7 +113,7 @@
 .board-search input {
   width: 140px;
   min-width: 0;
-  padding: 7px 0;
+  padding: 6px 0;
   border: 0;
   outline: none;
   background: transparent;
@@ -310,14 +316,18 @@
   .board-toolbar,
   .workspace-topbar {
     flex-wrap: wrap;
-    gap: 10px;
-    padding: 8px 16px;
+    gap: 8px;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    padding: 0;
   }
   .board-title {
-    flex: 1 1 100%;
+    flex: 0 1 auto;
+    max-width: 100%;
   }
   .board-actions {
-    flex: 1;
+    flex: 1 1 100%;
   }
   .board-search {
     flex: 1;
@@ -333,7 +343,15 @@
 @media (max-width: 540px) {
   .board-toolbar,
   .workspace-topbar {
-    padding: 8px 12px;
+    left: 12px;
+    right: 12px;
+    top: 12px;
+    gap: 6px;
+    padding: 0;
+  }
+  :is(.board-toolbar, .workspace-topbar) .board-title {
+    margin-left: 42px;
+    padding: 0 10px;
   }
   .navigation-toggle {
     top: 68px;
@@ -341,11 +359,13 @@
     width: 44px;
   }
   .board-actions {
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    width: 100%;
   }
   .board-search {
-    flex-basis: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .board-actions > .text-button {
     flex: 1;
@@ -355,7 +375,28 @@
     --minimap-width: 188px;
     --zoom-gap: 8px;
   }
+  /* Compact single bottom row on phones in Story view: [Ask ... ↑] [Fit] [Key]. */
+  .canvas-wrap.is-story .react-flow__controls {
+    left: auto !important;
+    right: 54px !important;
+    bottom: 12px !important;
+    display: flex;
+    border-radius: 999px;
+  }
+  .canvas-wrap.is-story .react-flow__controls-button.zoom-readout {
+    display: none;
+  }
+  .canvas-wrap.is-story .react-flow__controls-button {
+    width: 36px !important;
+    height: 36px !important;
+    border: 0 !important;
+  }
+  .board-legend {
+    font-size: 11px;
+  }
   .search-feedback {
-    top: calc(var(--topbar-clearance-y, 160px) + 8px);
+    top: calc(var(--topbar-clearance-y, 106px) + 8px);
+    left: 12px;
+    max-width: calc(100% - 24px);
   }
 }

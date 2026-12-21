@@ -152,24 +152,39 @@ export interface FocusFitOptions {
 const TOOLBAR_CLEARANCE: PaddingPx = "80px";
 
 /**
- * Story-view fit padding: clear of the view switch at the top, the case
- * toolbar on the left, and (above 900px) the open review dock plus the zoom
- * controls beside it on the right.
+ * Story-view fit padding: clear of the floating top row capsules, the case
+ * toolbar on the left, the Ask bar and pills along the bottom, and (above 900px)
+ * an open review dock or run panel on the right.
  */
 export function getStoryPadding(options: {
   isNarrow?: boolean;
   dockOpen?: boolean;
-  /** A replay's run panel (340px, beside the toolbar) is open on the left. */
+  /** A replay's run panel (340px) is open on the bottom right. */
   runPanelOpen?: boolean;
+  /** Live clearance below the top bar (grows when the toolbar wraps on narrow viewports). */
+  topbarClearance?: number;
 }): { top: PaddingPx; bottom: PaddingPx; left: PaddingPx; right: PaddingPx } {
   const isNarrow = options.isNarrow ?? false;
+  const isPhone =
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 540px)").matches;
   const besideDock = !isNarrow && (options.dockOpen ?? false);
+  const runPanelRight = !isNarrow && (options.runPanelOpen ?? false);
+  const top =
+    `${Math.max(68, Math.round(options.topbarClearance ?? 68))}px` as PaddingPx;
   return {
-    top: "108px",
-    bottom: "56px",
-    // inset 16 + toolbar 48 + gap 12 + run panel 340 + gap 16
-    left: !isNarrow && options.runPanelOpen ? "432px" : TOOLBAR_CLEARANCE,
-    right: besideDock ? "470px" : "72px",
+    top,
+    bottom: isPhone ? "64px" : isNarrow ? "96px" : "88px",
+    left: isPhone ? "16px" : isNarrow ? "70px" : TOOLBAR_CLEARANCE,
+    right: besideDock
+      ? runPanelRight
+        ? "788px"
+        : "470px"
+      : runPanelRight
+        ? "372px"
+        : isNarrow
+          ? "16px"
+          : "72px",
   };
 }
 

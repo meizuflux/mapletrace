@@ -531,21 +531,18 @@
   stroke-opacity: 0.6;
 }
 
-/* View switch: floats over the top of the canvas, beside the review dock. */
+/* View switch: aligned inline with the floating top-row capsules. */
 .board-view-switch {
-  position: absolute;
-  z-index: 6;
-  top: calc(var(--topbar-clearance-y, 68px) + 2px);
-  left: calc((100% - var(--dock-offset, 0px)) / 2);
-  transform: translateX(-50%);
-  display: flex;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
   gap: 2px;
-  padding: 3px;
+  height: 36px;
+  padding: 2px;
   border: 1px solid var(--chrome-border);
-  border-radius: var(--radius);
+  border-radius: 8px;
   background: var(--surface);
   box-shadow: var(--shadow);
-  transition: left 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .board-view-switch button {
   display: inline-flex;
@@ -553,12 +550,13 @@
   gap: 6px;
   min-height: 30px;
   padding: 0 10px;
-  border-radius: 4px;
+  border-radius: 5px;
   background: transparent;
   color: var(--muted);
   font:
     550 12px/1 "DM Sans",
     sans-serif;
+  white-space: nowrap;
   transition:
     color 0.16s,
     background-color 0.16s;
@@ -580,13 +578,13 @@
   opacity: 0.8;
 }
 
-/* No minimap in the story view: zoom controls take its place at the edge. */
+/* No minimap in the story view: compact fit/readout controls take its place at the edge. */
 .canvas-wrap.is-story {
   --minimap-width: 0px;
   --zoom-gap: 0px;
 }
 .case-board-panel:has(.canvas-wrap.is-story) {
-  --minimap-height: 132px;
+  --minimap-height: 74px;
 }
 .search-feedback-action {
   padding: 0;
@@ -596,31 +594,24 @@
   text-underline-offset: 3px;
 }
 
-@media (min-width: 901px) and (max-width: 1200px) {
-  .case-board-panel:has(.replay-chip):has(.review-dock.is-open)
-    .board-view-switch {
-    top: calc(var(--topbar-clearance-y, 68px) + 46px);
-  }
-}
-@media (min-width: 701px) and (max-width: 900px) {
-  .case-board-panel:has(.replay-chip) .board-view-switch {
-    top: calc(var(--topbar-clearance-y, 68px) + 46px);
-  }
-}
 .thread-label:focus-visible {
   outline: 2px solid var(--focus-ring, #8ed5ff);
   outline-offset: 3px;
   border-radius: 3px;
 }
 
-/* On narrow boards the centred switch would collide with the run summary chip pinned beside the toolbar, so it
-   drops one row below the chip. */
+@media (max-width: 540px) {
+  .board-view-switch button {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .board-view-long {
+    display: none;
+  }
+}
 @media (max-width: 700px) {
   .board-view-switch {
-    top: calc(var(--topbar-clearance-y, 68px) + 46px);
-    /* Centred over the board: cap it to the board minus the toolbar inset
-     and let it scroll internally rather than running under the toolbar. */
-    max-width: calc(100% - 24px);
+    max-width: 100%;
     overflow-x: auto;
   }
 }

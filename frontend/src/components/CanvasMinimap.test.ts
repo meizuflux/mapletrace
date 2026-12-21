@@ -37,25 +37,25 @@ describe("minimap navigation bounds", () => {
     ).toEqual({ x: 180, y: 240 });
   });
 
-  it("stops a smaller view at the pin edges", () => {
+  it("allows a smaller view to centre on the pin edges", () => {
     expect(
       clampViewToContent({ x: 2000, y: -400, width: 300, height: 200 }, pins),
-    ).toEqual({ x: 600, y: 200 });
+    ).toEqual({ x: 750, y: 100 });
     expect(
       clampViewToContent({ x: -500, y: 900, width: 300, height: 200 }, pins),
-    ).toEqual({ x: 100, y: 500 });
+    ).toEqual({ x: -50, y: 600 });
   });
 
-  it("keeps the pins inside a zoomed-out view", () => {
+  it("allows a zoomed-out view to centre across the pin edges", () => {
     expect(
       clampViewToContent({ x: 4000, y: 4000, width: 2000, height: 1200 }, pins),
-    ).toEqual({ x: 100, y: 200 });
+    ).toEqual({ x: -100, y: 100 });
     expect(
       clampViewToContent(
         { x: -4000, y: -4000, width: 2000, height: 1200 },
         pins,
       ),
-    ).toEqual({ x: -1100, y: -500 });
+    ).toEqual({ x: -900, y: -400 });
   });
 });
 
@@ -163,11 +163,11 @@ describe("minimap dragging", () => {
     });
   });
 
-  it("stops at the pin edges while dragging", () => {
+  it("allows dragging until the view centres on any pin edge", () => {
     const offset = { x: 300, y: 200 };
     expect(dragView(view, { x: 5000, y: -900 }, offset, content)).toEqual({
-      x: 1400,
-      y: 0,
+      x: 1700,
+      y: -200,
     });
   });
 });
