@@ -82,7 +82,7 @@ hooks-test:
 
 policy-test:
 	$(PYTHON) scripts/policy/check.py
-	$(PYTHON) -m unittest scripts.policy.test_check
+	$(PYTHON) -m unittest scripts.policy.test_check scripts.policy.test_readme
 
 data-install:
 	$(UV) sync --locked --script $(GENERATOR)
