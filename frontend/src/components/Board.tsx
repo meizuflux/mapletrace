@@ -1057,6 +1057,33 @@ function BoardCanvas({
         <div className="board-area">
           <div className="board-toolbar">
             <CaseTitle title={projectName || data.title} />
+            {story && !growing && (
+              <div
+                className="board-view-switch"
+                role="group"
+                aria-label="Board view"
+              >
+                <button
+                  type="button"
+                  aria-pressed={storyMode}
+                  title={`${story.reason} ${storyVisibleIds.size - groups.length} of ${data.nodes.length} cards on the board.`}
+                  onClick={() => switchView("story")}
+                >
+                  <Focus size={14} aria-hidden="true" /> Story
+                  <span className="board-view-count">
+                    {storyVisibleIds.size - groups.length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={!storyMode}
+                  onClick={() => switchView("full")}
+                >
+                  <Network size={14} aria-hidden="true" /> Full graph
+                  <span className="board-view-count">{data.nodes.length}</span>
+                </button>
+              </div>
+            )}
             <div className="board-actions">
               <label className="board-search">
                 <Search size={14} />
@@ -1179,33 +1206,6 @@ function BoardCanvas({
               {!storyMode && <CanvasMinimap frameNodes={nodes} />}
               <ZoomLevelWatcher onFarChange={setFarZoom} />
             </ReactFlow>
-            {story && !growing && (
-              <div
-                className="board-view-switch"
-                role="group"
-                aria-label="Board view"
-              >
-                <button
-                  type="button"
-                  aria-pressed={storyMode}
-                  title={`${story.reason} ${storyVisibleIds.size - groups.length} of ${data.nodes.length} cards on the board.`}
-                  onClick={() => switchView("story")}
-                >
-                  <Focus size={14} aria-hidden="true" /> Story
-                  <span className="board-view-count">
-                    {storyVisibleIds.size - groups.length}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={!storyMode}
-                  onClick={() => switchView("full")}
-                >
-                  <Network size={14} aria-hidden="true" /> Full graph
-                  <span className="board-view-count">{data.nodes.length}</span>
-                </button>
-              </div>
-            )}
             {search.trim() && (
               <div className="search-feedback" role="status">
                 {matchingNodes.length
