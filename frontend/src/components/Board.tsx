@@ -1170,6 +1170,7 @@ function BoardCanvas({
             >
               <Controls
                 position="bottom-right"
+                showZoom={false}
                 showInteractive={false}
                 fitViewOptions={{ padding: fitPadding, ...fitZoom }}
               >

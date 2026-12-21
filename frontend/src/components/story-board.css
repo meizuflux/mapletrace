@@ -581,13 +581,13 @@
   opacity: 0.8;
 }
 
-/* No minimap in the story view: zoom controls take its place at the edge. */
+/* No minimap in the story view: compact fit/readout controls take its place at the edge. */
 .canvas-wrap.is-story {
   --minimap-width: 0px;
   --zoom-gap: 0px;
 }
 .case-board-panel:has(.canvas-wrap.is-story) {
-  --minimap-height: 132px;
+  --minimap-height: 74px;
 }
 .search-feedback-action {
   padding: 0;
