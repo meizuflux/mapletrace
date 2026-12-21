@@ -68,30 +68,10 @@
   background: #ffffff0d;
 }
 
-/* Where the view switch drops a row (story-board.css), the hint drops with
-   it so the two never overlap: switch bottom is clearance + 82px there. */
-@media (max-width: 700px) {
+/* Clear the expanded run panel on narrow/mid screens when it sits open. */
+.case-workspace:has(.case-toolbar[data-expanded="true"]):has(.replay-hud)
   .first-run-hint {
-    top: calc(var(--topbar-clearance-y, 68px) + 92px);
-  }
-}
-@media (min-width: 701px) and (max-width: 900px) {
-  .case-board-panel:has(.replay-chip) .first-run-hint {
-    top: calc(var(--topbar-clearance-y, 68px) + 92px);
-  }
-}
-@media (min-width: 901px) and (max-width: 1200px) {
-  .case-board-panel:has(.replay-chip):has(.review-dock.is-open)
-    .first-run-hint {
-    top: calc(var(--topbar-clearance-y, 68px) + 92px);
-  }
-}
-.case-workspace:has(.case-toolbar[data-expanded="true"]):has(
-    .replay-chip,
-    .replay-hud
-  )
-  .first-run-hint {
-  top: calc(var(--topbar-clearance-y, 68px) + 92px);
+  top: calc(var(--topbar-clearance-y, 64px) + 8px);
 }
 
 /* Very narrow boards: the top bar wraps (clearance grows with it, set by

@@ -14,6 +14,10 @@
 .case-board-panel:has(> .ask-widget):has(.canvas-wrap.is-story) {
   --ask-left: 66px;
 }
+/* When the collapsed run summary pill sits beside Key at the bottom right, reserve room for both. */
+.case-board-panel:has(> .ask-widget):has(> .replay-chip) {
+  --ask-right: 214px;
+}
 @media (min-width: 901px) {
   .case-board-panel:has(> .ask-widget):has(.review-dock.is-open) {
     --ask-dock: 416px; /* dock 400 + gap 16, as --dock-offset */
@@ -250,6 +254,11 @@
     /* inset 12 + Key 72 + gap 8 */
     --ask-right: 92px;
     --ask-left: 58px; /* story view: inset 12 + controls 38 + gap 8 */
+  }
+  .case-board-panel:has(> .ask-widget):has(> .replay-chip) {
+    --ask-left: 12px;
+    --ask-right: 12px;
+    --ask-bottom: 56px;
   }
   /* The full graph's strip is too narrow beside the minimap and controls, so the box spans the board one row
      above them (inset 12 + the taller of the minimap, published by CanvasMinimap, and the controls 146 + gap 10). */

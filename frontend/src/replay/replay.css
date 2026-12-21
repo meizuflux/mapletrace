@@ -1,26 +1,52 @@
-/* Run panel on the mind map. Chrome only: glass fill over the dark surface. */
-.replay-hud,
-.replay-chip {
-  position: absolute;
-  z-index: 12;
-  left: calc(16px + 48px + 12px);
-  top: var(--topbar-clearance-y, 68px);
+/* Run panel on the mind map: anchored directly above the bottom-right run summary pill so clicking it feels
+   connected, and moves with the open review dock. Chrome only: glass fill over the dark surface. */
+.case-board-panel:has(> .replay-chip, > .replay-hud) {
+  --replay-inset: 16px;
+  --replay-dock: 0px;
+}
+@media (min-width: 901px) {
+  .case-board-panel:has(> .replay-chip, > .replay-hud):has(
+      .review-dock.is-open
+    ) {
+    --replay-dock: 416px;
+  }
 }
 .replay-hud {
-  width: 340px;
-  max-height: calc(100% - var(--topbar-clearance-y, 68px) - 190px);
-  min-height: 160px;
+  position: absolute;
+  z-index: 12;
+  right: calc(var(--replay-inset, 16px) + var(--replay-dock, 0px) + 78px);
+  bottom: calc(var(--replay-inset, 16px) + 42px);
+  width: min(352px, calc(100% - 32px));
+  max-height: min(
+    560px,
+    calc(
+      100% - var(--topbar-clearance-y, 64px) - var(--replay-inset, 16px) - 58px
+    )
+  );
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   border: 1px solid var(--chrome-border);
-  border-radius: var(--radius);
+  border-radius: 8px;
   background: var(--glass-fill), var(--surface);
   box-shadow: var(--glass-edge), var(--shadow);
   color: var(--text);
   font-size: 12px;
+  transform-origin: bottom right;
+  animation: replay-hud-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: right 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.replay-hud > * {
+  flex-shrink: 0;
+}
+@keyframes replay-hud-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
 }
 .replay-hud-header {
   display: flex;
@@ -175,19 +201,33 @@
 .replay-cost {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  padding: 6px 0;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
   border-block: 1px solid var(--line);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.replay-cost-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.replay-cost-label small {
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.85;
+}
 .replay-cost strong {
+  flex-shrink: 0;
   color: var(--text);
   font-size: 16px;
 }
 .replay-feed {
-  flex: 1 1 auto;
-  min-height: 60px;
+  flex: 1 0 auto;
+  min-height: 48px;
+  max-height: 148px;
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -229,42 +269,68 @@
   color: var(--brand-text);
   align-self: flex-start;
 }
+/* Collapsed run summary: compact pill beside Key at the bottom right, moving with the review dock. */
 .replay-chip {
+  position: absolute;
+  z-index: 6;
+  right: calc(var(--replay-inset, 16px) + var(--replay-dock, 0px) + 78px);
+  bottom: var(--replay-inset, 16px);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 11px;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px 0 9px;
   border: 1px solid var(--chrome-border);
-  border-radius: var(--radius);
-  background: var(--glass-fill), var(--surface);
-  box-shadow: var(--glass-edge), var(--shadow);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
   color: var(--text);
   font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    right 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.15s ease-out;
+}
+.replay-chip:hover {
+  background: var(--raised);
+}
+.replay-chip[aria-expanded="true"] {
+  border-color: var(--brand-border);
+  background: #1c2732;
+}
+.replay-chip[aria-expanded="true"] svg {
+  color: var(--brand-100);
 }
 .replay-chip svg {
   color: var(--brand-text);
 }
 .replay-chip strong {
   font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
+.replay-chip-label {
+  font-weight: 550;
+  color: #f1b2a1;
 }
 @media (max-width: 900px) {
+  .replay-chip {
+    bottom: calc(100% - 100dvh + var(--replay-inset, 16px));
+  }
   .replay-hud {
-    width: min(340px, calc(100% - 86px));
-    top: calc(var(--topbar-clearance-y, 68px) + 48px);
-    max-height: calc(100% - var(--topbar-clearance-y, 68px) - 238px);
+    right: var(--replay-inset, 16px);
+    bottom: calc(100% - 100dvh + var(--replay-inset, 16px) + 46px);
+    width: min(352px, calc(100% - 32px));
+    max-height: calc(100dvh - var(--topbar-clearance-y, 64px) - 72px);
   }
 }
-@media (max-width: 700px) {
-  .replay-hud {
-    top: calc(var(--topbar-clearance-y, 68px) + 92px);
-    max-height: calc(100% - var(--topbar-clearance-y, 68px) - 282px);
+@media (max-width: 540px) {
+  .case-board-panel:has(> .replay-chip, > .replay-hud) {
+    --replay-inset: 12px;
   }
-}
-
-@media (min-width: 901px) and (max-width: 1440px) {
-  .case-board-panel:has(.review-dock.is-open) .replay-hud {
-    top: calc(var(--topbar-clearance-y, 68px) + 48px);
-    max-height: calc(100% - var(--topbar-clearance-y, 68px) - 238px);
+  .replay-chip {
+    right: calc(var(--replay-inset, 12px) + 74px);
+    font-size: 11px;
   }
 }
 
@@ -298,10 +364,11 @@
   opacity: 0.75;
 }
 
-/* Search feedback sits beside the run panel, or below the collapsed chip. */
-:has(> .replay-hud) .search-feedback {
-  left: calc(16px + 48px + 12px + 340px + 12px);
-}
-:has(> .replay-chip) .search-feedback {
-  top: calc(var(--topbar-clearance-y, 68px) + 48px);
+/* Keep reduced motion static for the anchored run panel. */
+@media (prefers-reduced-motion: reduce) {
+  .replay-hud,
+  .replay-chip {
+    animation: none;
+    transition: none;
+  }
 }

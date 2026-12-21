@@ -271,35 +271,4 @@
   white-space: nowrap;
 }
 
-/* The run summary and run panel sit beside the floating toolbar, so they move
-   right while it is expanded instead of hiding under it. */
-.case-workspace:has(.case-toolbar[data-expanded="true"])
-  :is(.replay-hud, .replay-chip) {
-  left: calc(var(--toolbar-left, 16px) + min(192px, 100vw - 32px) + 12px);
-  max-width: calc(
-    100% - var(--toolbar-left, 16px) - min(192px, 100vw - 32px) - 28px
-  );
-  transition: left 0.15s ease;
-}
-/* When the toolbar is expanded on narrower boards or with the dock open, drop the run summary below the view switch
-   rather than nudging the Story / Full graph switch down. */
-@media (max-width: 1440px) {
-  .case-workspace:has(.case-toolbar[data-expanded="true"]):has(
-      .review-dock.is-open
-    )
-    :is(.replay-hud, .replay-chip) {
-    top: calc(var(--topbar-clearance-y, 64px) + 46px);
-  }
-}
-@media (max-width: 1040px) {
-  .case-workspace:has(.case-toolbar[data-expanded="true"])
-    :is(.replay-hud, .replay-chip) {
-    top: calc(var(--topbar-clearance-y, 64px) + 46px);
-  }
-}
-/* The run panel ends above the minimap, which shares the left of the board with it. */
-.case-board-panel:has(.board-minimap) .replay-hud {
-  max-height: calc(
-    100% - var(--topbar-clearance-y, 64px) - var(--minimap-height, 176px) - 32px
-  );
-}
+/* The run panel opens directly above the bottom-right pill, clear of the minimap and left toolbar. */

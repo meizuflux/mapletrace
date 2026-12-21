@@ -159,17 +159,23 @@ const TOOLBAR_CLEARANCE: PaddingPx = "80px";
 export function getStoryPadding(options: {
   isNarrow?: boolean;
   dockOpen?: boolean;
-  /** A replay's run panel (340px, beside the toolbar) is open on the left. */
+  /** A replay's run panel (340px) is open on the bottom right. */
   runPanelOpen?: boolean;
 }): { top: PaddingPx; bottom: PaddingPx; left: PaddingPx; right: PaddingPx } {
   const isNarrow = options.isNarrow ?? false;
   const besideDock = !isNarrow && (options.dockOpen ?? false);
+  const runPanelRight = !isNarrow && (options.runPanelOpen ?? false);
   return {
     top: "108px",
     bottom: "56px",
-    // inset 16 + toolbar 48 + gap 12 + run panel 340 + gap 16
-    left: !isNarrow && options.runPanelOpen ? "432px" : TOOLBAR_CLEARANCE,
-    right: besideDock ? "470px" : "72px",
+    left: TOOLBAR_CLEARANCE,
+    right: besideDock
+      ? runPanelRight
+        ? "788px"
+        : "470px"
+      : runPanelRight
+        ? "372px"
+        : "72px",
   };
 }
 

@@ -90,24 +90,31 @@ export function ReplayHud({
   const summary = replay.failed
     ? "run failed"
     : `${formatCost(p.costUsd)}${replay.timing ? ` · ${formatDuration(replay.endMs)}` : ""}`;
-  if (!open) {
-    return (
-      <button
-        type="button"
-        className="replay-chip"
-        aria-expanded={false}
-        aria-controls="replay-hud"
-        onClick={() => {
+  const chip = (
+    <button
+      type="button"
+      className="replay-chip"
+      aria-expanded={open}
+      aria-controls="replay-hud"
+      aria-label={`${title}: ${summary}`}
+      onClick={() => {
+        if (open) {
+          setExpanded(false);
+          setDismissedFinish(true);
+        } else {
           setExpanded(true);
           setDismissedFinish(false);
-        }}
-      >
-        <Activity size={14} aria-hidden="true" />
-        <span>{title}</span>
-        <strong>{summary}</strong>
-      </button>
-    );
-  }
+        }
+      }}
+    >
+      <Activity size={14} aria-hidden="true" />
+      <span className={replay.failed ? "replay-chip-label" : "sr-only"}>
+        {title}
+      </span>
+      {!replay.failed && <strong>{summary}</strong>}
+    </button>
+  );
+  if (!open) return chip;
 
   const feed = feedRows(replay.shown, FEED_LIMIT);
   const counters: Array<[string, number]> = [
@@ -125,12 +132,14 @@ export function ReplayHud({
     : 0;
 
   return (
-    <aside
-      className="replay-hud"
-      id="replay-hud"
-      aria-label={title}
-      data-live={live}
-    >
+    <>
+      {chip}
+      <aside
+        className="replay-hud"
+        id="replay-hud"
+        aria-label={title}
+        data-live={live}
+      >
       <header className="replay-hud-header">
         <div>
           <h2>{title}</h2>
@@ -305,10 +314,13 @@ export function ReplayHud({
       )}
 
       <div className="replay-cost" aria-label="Model cost of this recording">
-        <span>
-          Model cost of this recording · {formatTokens(p.inputTokens)} in ·{" "}
-          {formatTokens(p.outputTokens)} out
-        </span>
+        <div className="replay-cost-label">
+          <span>Model cost of this recording</span>
+          <small>
+            {formatTokens(p.inputTokens)} in · {formatTokens(p.outputTokens)}{" "}
+            out
+          </small>
+        </div>
         <strong>{formatCost(p.costUsd)}</strong>
       </div>
 
@@ -321,6 +333,7 @@ export function ReplayHud({
           </li>
         ))}
       </ol>
-    </aside>
+      </aside>
+    </>
   );
 }

@@ -1044,10 +1044,10 @@ function BoardCanvas({
     const bounds = boundsOf(
       nodes.map((node) => ({ ...node.position, ...nodeSize(node) })),
     );
-    // Leave room on the left for the run panel.
+    // Leave room on the right for the run panel.
     const panel = bounds.width * 0.3;
     void fitBounds(
-      { ...bounds, x: bounds.x - panel, width: bounds.width + panel },
+      { ...bounds, width: bounds.width + panel },
       { padding: 0.08, duration: 400 },
     );
   }, [growing, flowReady, active, dockMode, fitBounds, nodes, layoutData]);
