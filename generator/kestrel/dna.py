@@ -22,10 +22,6 @@ LOCI = [
 ]
 
 
-def _key(a: str) -> float:
-    return float(a)
-
-
 def _genotypes(r):
     people = {}
     for who in ["K1", "K2", "K3", "UF1"]:
@@ -33,13 +29,13 @@ def _genotypes(r):
         for locus, pool in LOCI:
             w = [len(pool) - abs(i - len(pool) // 2) for i in range(len(pool))]
             a, b = r.choices(pool, w, k=2)
-            g[locus] = sorted({a, b}, key=_key)
+            g[locus] = sorted({a, b}, key=float)
         people[who] = g
     return people
 
 
 def _fmt(alleles) -> str:
-    return ",".join(sorted(set(alleles), key=_key))
+    return ",".join(sorted(set(alleles), key=float))
 
 
 def write_all(out: Out, reg: Registry):

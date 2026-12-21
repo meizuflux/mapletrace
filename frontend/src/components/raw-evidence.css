@@ -2,7 +2,6 @@
 .raw-evidence,
 .records-view {
   --cite: var(--amber);
-  --cite-wash: #d4ad6a26;
   --cite-soft: #d4ad6a12;
   --cite-edge: #d4ad6a8c;
   --rule: #222c37;
@@ -534,7 +533,6 @@
 }
 .raw-table-head .raw-gutter {
   background: #181f25;
-  font: inherit;
 }
 .raw-table-head > span,
 .raw-table-row > span {
@@ -676,13 +674,6 @@
 @keyframes raw-shimmer {
   to {
     background-position: -200% 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :is(.raw-line, .raw-table-row).is-cited,
-  :is(.raw-evidence, .records-view) .skeleton-bar,
-  :is(.raw-evidence, .records-view) .skeleton-block {
-    animation: none;
   }
 }
 

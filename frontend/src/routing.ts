@@ -45,14 +45,7 @@ export function parseRoute(pathname: string): AppRoute {
   } catch {
     return { kind: "not-found" };
   }
-  if (
-    !caseId ||
-    caseId === "." ||
-    caseId === ".." ||
-    /[\u0000-\u001f\u007f/\\]/.test(caseId)
-  ) {
-    return { kind: "not-found" };
-  }
+  if (!isSafeSegment(caseId)) return { kind: "not-found" };
   const view = match[2] as WorkspaceView | undefined;
   if (match[3] && view === "insights") {
     const tab = match[3] as InsightsTab;

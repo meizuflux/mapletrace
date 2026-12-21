@@ -230,7 +230,6 @@
   font-size: 12px;
   font-weight: 550;
   box-shadow: var(--shadow);
-  cursor: pointer;
   transition: background-color 0.15s ease-out;
 }
 .board-legend-toggle svg {
@@ -270,9 +269,6 @@
     transform: translateY(6px) scale(0.98);
   }
 }
-.board-legend-body[hidden] {
-  display: none;
-}
 .board-legend-row {
   display: grid;
   align-content: start;
@@ -300,14 +296,6 @@
   margin-top: 4px;
   padding-top: 8px;
   border-top: 1px solid #d9d2c3;
-}
-@media (prefers-reduced-motion: reduce) {
-  .board-legend {
-    transition: none;
-  }
-  .board-legend-body {
-    animation: none;
-  }
 }
 @media (max-width: 540px) {
   /* Two nowrap columns (~300px of labels) exceed the popover's max-width at
@@ -378,17 +366,6 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.02em;
-}
-.origin-tag {
-  background: transparent;
-  color: var(--origin-ink, #33373d);
-  border: 1px solid currentColor;
-  font-weight: 600;
-}
-.origin-tag.origin-rules,
-.origin-tag.origin-record {
-  border-style: dashed;
-  font-weight: 500;
 }
 .sr-only {
   position: absolute;
@@ -563,7 +540,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0;
 }
 .inspector-media-link {
   padding: 2px 4px;

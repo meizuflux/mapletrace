@@ -321,8 +321,7 @@
     monospace;
   color: #d2dce6;
 }
-.focus-board-button,
-.insight-board-btn {
+.focus-board-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -332,11 +331,9 @@
   border: 1px solid #35587a;
   border-radius: var(--radius);
   padding: 5px 9px;
-  cursor: pointer;
   white-space: nowrap;
 }
-.focus-board-button:hover,
-.insight-board-btn:hover {
+.focus-board-button:hover {
   background: var(--glass-fill), #1d3247;
   border-color: var(--brand-border);
 }
@@ -389,7 +386,6 @@
   background: #1d2631;
   color: #bccbd9;
   font: 11px/1.5 var(--mono, ui-monospace, monospace);
-  cursor: pointer;
 }
 .cite-chip:hover,
 .cite-chip:focus-visible {

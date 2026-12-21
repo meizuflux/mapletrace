@@ -33,7 +33,7 @@ def kestrel_run(tmp_path_factory):
 
 def _signals(run):
     case = Case(run)
-    return case, ml.run(Context(case, Results()))
+    return case, ml.run(Context(case))
 
 
 def test_signals_are_deterministic_and_cited(kestrel_run):
@@ -160,11 +160,11 @@ def test_agent_tool_lists_signals(kestrel_run):
     from mapletrace_reason.llm import LLMRun
     case = Case(kestrel_run)
     R = Results()
-    for s in ml.run(Context(case, R)):
+    for s in ml.run(Context(case)):
         R.add(s)
     con = sqlite3.connect(":memory:")
     con.execute("CREATE TABLE audit_log (seq INTEGER PRIMARY KEY, ts_utc TEXT, stage TEXT, action TEXT, file_id INTEGER, "
                 "detail_json TEXT, prev_hash TEXT, entry_hash TEXT)")
-    run = LLMRun(case, Context(case, R), {"chat_model": object(), "model": "fake"}, AuditLog(con))
+    run = LLMRun(case, Context(case), {"chat_model": object(), "model": "fake"}, AuditLog(con))
     rows = json.loads(run.build_tools(R, [], [])["list_ml_signals"]())
     assert rows and all(r["signal_id"].startswith("ML-") and r["method"] and r["record_ids"] for r in rows)
