@@ -160,7 +160,7 @@
    and updateClearance never measures a transformed .board-toolbar. */
 .case-board-panel:not([hidden]) .canvas-wrap,
 .case-board-panel:not([hidden]) .review-dock {
-  animation: workspace-panel-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: workspace-panel-in 50ms ease-out;
 }
 .case-board-panel .workspace {
   height: 100%;
@@ -188,7 +188,7 @@
     top 0.15s ease;
 }
 .case-content-panel:not([hidden]) {
-  animation: workspace-panel-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: workspace-panel-in 50ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
   .case-board-panel:not([hidden]) .canvas-wrap,
@@ -210,7 +210,8 @@
     max-height 0.15s ease;
 }
 @media (min-width: 901px) {
-  .case-workspace:has(.case-toolbar[data-expanded="true"]) {
+  /* Only a pinned toolbar pushes content aside; hover overlays smoothly without shifting the page. */
+  .case-workspace:has(.case-toolbar[data-pinned="true"]) {
     --toolbar-clearance: 224px;
   }
   .case-panels:has(> .section-inspector) .case-content-panel {
@@ -298,7 +299,7 @@
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  animation: section-label-in 0.15s ease-out;
+  animation: section-label-in 50ms ease-out;
 }
 
 /* The run panel opens directly above the bottom-right pill, clear of the minimap and left toolbar. */

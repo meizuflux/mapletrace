@@ -6,8 +6,9 @@ import {
   History,
   Lightbulb,
   MessageSquare,
-  PanelLeftClose,
   PanelLeftOpen,
+  Pin,
+  PinOff,
   ScanText,
 } from "lucide-react";
 import type { CaseData } from "../api/types";
@@ -110,6 +111,7 @@ export function CaseWorkspace({
   const [selection, setSelection] = useState<Selection | null>(null);
   const [toolbarPinned, setToolbarPinned] = useState(false);
   const [toolbarHovered, setToolbarHovered] = useState(false);
+  const suppressHover = useRef(false);
   const toolbarHoverTimer = useRef<number | null>(null);
   const toolbarExpanded = toolbarPinned || toolbarHovered;
   const toolbarToggle = useRef<HTMLButtonElement>(null);
@@ -256,12 +258,15 @@ export function CaseWorkspace({
       <aside
         className="case-toolbar"
         data-expanded={toolbarExpanded}
+        data-pinned={toolbarPinned}
         aria-label="Workspace toolbar"
         onMouseEnter={() => {
+          if (suppressHover.current) return;
           clearToolbarTimer();
           setToolbarHovered(true);
         }}
         onMouseLeave={() => {
+          suppressHover.current = false;
           clearToolbarTimer();
           toolbarHoverTimer.current = window.setTimeout(
             () => setToolbarHovered(false),
@@ -273,6 +278,7 @@ export function CaseWorkspace({
             event.preventDefault();
             event.stopPropagation();
             clearToolbarTimer();
+            suppressHover.current = true;
             setToolbarPinned(false);
             setToolbarHovered(false);
             toolbarToggle.current?.focus();
@@ -294,15 +300,19 @@ export function CaseWorkspace({
             onClick={() => {
               clearToolbarTimer();
               if (toolbarPinned) {
+                suppressHover.current = true;
                 setToolbarPinned(false);
                 setToolbarHovered(false);
               } else {
+                suppressHover.current = false;
                 setToolbarPinned(true);
               }
             }}
           >
-            {toolbarExpanded ? (
-              <PanelLeftClose size={16} />
+            {toolbarPinned ? (
+              <PinOff size={15} />
+            ) : toolbarHovered ? (
+              <Pin size={15} />
             ) : (
               <PanelLeftOpen size={16} />
             )}
@@ -329,7 +339,11 @@ export function CaseWorkspace({
                     return;
                   event.preventDefault();
                   navigate(casePath(data.id, id));
-                  if (window.matchMedia("(max-width: 640px)").matches) {
+                  if (!toolbarPinned) {
+                    clearToolbarTimer();
+                    suppressHover.current = true;
+                    setToolbarHovered(false);
+                  } else if (window.matchMedia("(max-width: 640px)").matches) {
                     setToolbarPinned(false);
                     setToolbarHovered(false);
                   }
