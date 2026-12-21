@@ -152,9 +152,9 @@ export interface FocusFitOptions {
 const TOOLBAR_CLEARANCE: PaddingPx = "80px";
 
 /**
- * Story-view fit padding: clear of the view switch at the top, the case
- * toolbar on the left, and (above 900px) the open review dock plus the zoom
- * controls beside it on the right.
+ * Story-view fit padding: clear of the floating top row capsules, the case
+ * toolbar on the left, the Ask bar and pills along the bottom, and (above 900px)
+ * an open review dock or run panel on the right.
  */
 export function getStoryPadding(options: {
   isNarrow?: boolean;
@@ -166,8 +166,8 @@ export function getStoryPadding(options: {
   const besideDock = !isNarrow && (options.dockOpen ?? false);
   const runPanelRight = !isNarrow && (options.runPanelOpen ?? false);
   return {
-    top: "108px",
-    bottom: "56px",
+    top: "68px",
+    bottom: "88px",
     left: TOOLBAR_CLEARANCE,
     right: besideDock
       ? runPanelRight
