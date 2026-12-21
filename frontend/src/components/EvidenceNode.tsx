@@ -1,5 +1,6 @@
 import { memo } from "react";
-import { Handle, Position, type NodeProps, type Node } from "@xyflow/react";
+import { PinHandles } from "./PinHandles";
+import { type NodeProps, type Node } from "@xyflow/react";
 import { paperOutline } from "./paper-note";
 import { formatCaseTime } from "./presentation";
 import {
@@ -65,20 +66,6 @@ export function kindWord(type: string, subtitle?: string, origin?: Origin) {
   const sub = subtitle?.trim();
   if (markedOrigin(origin) || !sub || sub.length > 18) return type;
   return sub;
-}
-
-const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
-function Handles() {
-  return (
-    <>
-      {SIDES.map((side) => (
-        <span key={side}>
-          <Handle id={`target-${side}`} type="target" position={side} />
-          <Handle id={`source-${side}`} type="source" position={side} />
-        </span>
-      ))}
-    </>
-  );
 }
 
 function InspectButton({ data, title }: { data: PinData; title: string }) {
@@ -171,7 +158,7 @@ export const EvidenceNode = memo(function EvidenceNode({
     return (
       <div className={className} style={pinStyle}>
         {outline}
-        <Handles />
+        <PinHandles />
         <span className="pushpin" aria-hidden="true" />
         {gapFlag}
         <span className="pin-avatar" aria-hidden="true">
@@ -211,7 +198,7 @@ export const EvidenceNode = memo(function EvidenceNode({
   return (
     <div className={className} style={pinStyle}>
       {outline}
-      <Handles />
+      <PinHandles />
       <span className="pushpin" aria-hidden="true" />
       {gapFlag}
       <div className="pin-type">

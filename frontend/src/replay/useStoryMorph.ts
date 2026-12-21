@@ -207,6 +207,7 @@ export function useStoryMorph({
   return {
     /** Camera and cards the board opens from, after a replay. */
     handoff,
+    morphing: morph !== null,
     morphingRef,
     start,
     decorate,

@@ -35,7 +35,16 @@
   stroke-width: 0.7;
   stroke-opacity: 0.3;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 3px 4px #4e443b26);
+  filter: none;
+}
+/* As on the full board, keep zooming off the SVG filter path. */
+.story-card::before {
+  content: "";
+  position: absolute;
+  inset: 4px 3px 2px;
+  z-index: -2;
+  pointer-events: none;
+  box-shadow: 0 3px 4px #4e443b26;
 }
 .story-card.is-inferred .pin-outline {
   stroke: var(--pin-ink);
@@ -185,8 +194,8 @@
   width: 12px;
   height: 12px;
 }
-.story-card.is-hero .pin-outline {
-  filter: drop-shadow(0 6px 10px #4e443b33);
+.story-card.is-hero::before {
+  box-shadow: 0 6px 10px #4e443b33;
 }
 
 /* Expanded: the paper grows in place and overlays its neighbours. */
