@@ -42,17 +42,36 @@ const views = [
 export function CaseTitle({
   title,
   section,
+  onHome,
 }: {
   title: string;
   section?: string;
+  onHome?: () => void;
 }) {
   return (
     <div className="board-title">
       <div className="case-title-line">
-        <span className="case-brand">
+        <a
+          className="case-brand"
+          href="/"
+          aria-label="MapleTrace home"
+          onClick={(event) => {
+            if (
+              !onHome ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey ||
+              event.button !== 0
+            )
+              return;
+            event.preventDefault();
+            onHome();
+          }}
+        >
           <BrandMark size={16} />
           <span>MapleTrace</span>
-        </span>
+        </a>
         <h1>{title}</h1>
         {section && <span className="case-section-label">{section}</span>}
       </div>
@@ -85,8 +104,18 @@ export function CaseWorkspace({
   children: ReactNode;
 }) {
   const [selection, setSelection] = useState<Selection | null>(null);
-  const [toolbarExpanded, setToolbarExpanded] = useState(false);
+  const [toolbarPinned, setToolbarPinned] = useState(false);
+  const [toolbarHovered, setToolbarHovered] = useState(false);
+  const toolbarHoverTimer = useRef<number | null>(null);
+  const toolbarExpanded = toolbarPinned || toolbarHovered;
   const toolbarToggle = useRef<HTMLButtonElement>(null);
+  const clearToolbarTimer = () => {
+    if (toolbarHoverTimer.current !== null) {
+      window.clearTimeout(toolbarHoverTimer.current);
+      toolbarHoverTimer.current = null;
+    }
+  };
+  useEffect(() => clearToolbarTimer, []);
   const workspaceRef = useRef<HTMLDivElement>(null);
   // React Flow needs a visible container for its initial fit. Retain it after
   // the first visit so later section changes preserve pan, zoom and selection.
@@ -224,11 +253,24 @@ export function CaseWorkspace({
         className="case-toolbar"
         data-expanded={toolbarExpanded}
         aria-label="Workspace toolbar"
+        onMouseEnter={() => {
+          clearToolbarTimer();
+          setToolbarHovered(true);
+        }}
+        onMouseLeave={() => {
+          clearToolbarTimer();
+          toolbarHoverTimer.current = window.setTimeout(
+            () => setToolbarHovered(false),
+            120,
+          );
+        }}
         onKeyDown={(event) => {
           if (event.key === "Escape" && toolbarExpanded) {
             event.preventDefault();
             event.stopPropagation();
-            setToolbarExpanded(false);
+            clearToolbarTimer();
+            setToolbarPinned(false);
+            setToolbarHovered(false);
             toolbarToggle.current?.focus();
           }
         }}
@@ -239,14 +281,21 @@ export function CaseWorkspace({
             className="case-toolbar-toggle"
             type="button"
             aria-label={
-              toolbarExpanded
-                ? "Collapse workspace toolbar"
-                : "Expand workspace toolbar"
+              toolbarPinned
+                ? "Unpin workspace toolbar"
+                : "Pin workspace toolbar open"
             }
-            title={toolbarExpanded ? "Collapse toolbar" : "Expand toolbar"}
             aria-expanded={toolbarExpanded}
             aria-controls="case-toolbar-content"
-            onClick={() => setToolbarExpanded((expanded) => !expanded)}
+            onClick={() => {
+              clearToolbarTimer();
+              if (toolbarPinned) {
+                setToolbarPinned(false);
+                setToolbarHovered(false);
+              } else {
+                setToolbarPinned(true);
+              }
+            }}
           >
             {toolbarExpanded ? (
               <PanelLeftClose size={16} />
@@ -254,7 +303,7 @@ export function CaseWorkspace({
               <PanelLeftOpen size={16} />
             )}
           </button>
-          <span className="case-toolbar-caption" hidden={!toolbarExpanded}>
+          <span className="case-toolbar-caption" aria-hidden={!toolbarExpanded}>
             Menu
           </span>
         </div>
@@ -266,7 +315,6 @@ export function CaseWorkspace({
                 href={casePath(data.id, id)}
                 aria-current={view === id ? "page" : undefined}
                 aria-label={label}
-                title={!toolbarExpanded ? label : undefined}
                 onClick={(event) => {
                   if (
                     event.metaKey ||
@@ -277,12 +325,14 @@ export function CaseWorkspace({
                     return;
                   event.preventDefault();
                   navigate(casePath(data.id, id));
-                  if (window.matchMedia("(max-width: 640px)").matches)
-                    setToolbarExpanded(false);
+                  if (window.matchMedia("(max-width: 640px)").matches) {
+                    setToolbarPinned(false);
+                    setToolbarHovered(false);
+                  }
                 }}
               >
                 <Icon size={16} aria-hidden="true" />
-                <span hidden={!toolbarExpanded}>{label}</span>
+                <span aria-hidden={!toolbarExpanded}>{label}</span>
               </a>
             ))}
           </nav>
@@ -293,7 +343,6 @@ export function CaseWorkspace({
             <a
               href="/projects"
               aria-label="All projects"
-              title={!toolbarExpanded ? "All projects" : undefined}
               onClick={(event) => {
                 if (
                   event.metaKey ||
@@ -307,7 +356,7 @@ export function CaseWorkspace({
               }}
             >
               <FolderOpen size={16} aria-hidden="true" />
-              <span hidden={!toolbarExpanded}>All projects</span>
+              <span aria-hidden={!toolbarExpanded}>All projects</span>
             </a>
           </nav>
         </div>
@@ -317,6 +366,7 @@ export function CaseWorkspace({
           <CaseTitle
             title={projectName || data.title}
             section={views.find((v) => v.id === view)?.label}
+            onHome={() => navigate("/")}
           />
         </header>
       )}

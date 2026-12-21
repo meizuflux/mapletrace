@@ -11,12 +11,13 @@
 .case-toolbar {
   position: absolute;
   z-index: 30;
-  top: var(--topbar-clearance-y, 68px);
+  top: var(--topbar-clearance-y, 64px);
   left: 16px;
   width: 48px;
-  max-height: calc(100dvh - var(--topbar-clearance-y, 68px) - 16px);
+  max-height: calc(100dvh - var(--topbar-clearance-y, 64px) - 16px);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--chrome-border);
   border-radius: 6px;
@@ -24,7 +25,7 @@
   transition:
     top 0.15s ease,
     max-height 0.15s ease,
-    width 0.15s ease;
+    width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .case-toolbar[data-expanded="true"] {
   width: min(192px, calc(100vw - 32px));
@@ -51,7 +52,7 @@
   color: var(--text);
   background: #ffffff0c;
 }
-/* Expanded header: the product mark and name (the mark is for dark surfaces, as here). */
+/* Expanded header label; fades in smoothly as the rail widens. */
 .case-toolbar-caption {
   display: inline-flex;
   align-items: center;
@@ -61,9 +62,18 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.16s ease;
 }
-.case-toolbar-caption[hidden] {
-  display: none;
+.case-toolbar[data-expanded="true"] .case-toolbar-caption {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.16s ease 0.04s,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
 }
 .case-toolbar-caption .brand-mark {
   flex-shrink: 0;
@@ -71,6 +81,7 @@
 .case-toolbar-content {
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 5px;
 }
 .case-toolbar nav {
@@ -90,6 +101,21 @@
   font-size: 12px;
   line-height: 18px;
   white-space: nowrap;
+  overflow: hidden;
+}
+.case-toolbar a span {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.16s ease;
+}
+.case-toolbar[data-expanded="true"] a span {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.16s ease 0.04s,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) 0.04s;
 }
 .case-toolbar a svg {
   flex-shrink: 0;
@@ -221,6 +247,11 @@
   letter-spacing: -0.01em;
   line-height: 1;
   white-space: nowrap;
+  border-radius: 3px;
+  transition: color 0.16s ease;
+}
+.case-brand:hover {
+  color: var(--text);
 }
 .case-brand .brand-mark {
   flex-shrink: 0;
