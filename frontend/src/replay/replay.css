@@ -14,23 +14,23 @@
 .replay-hud {
   position: absolute;
   z-index: 12;
-  right: calc(var(--replay-inset, 16px) + var(--replay-dock, 0px) + 78px);
+  right: calc(var(--replay-inset, 16px) + var(--replay-dock, 0px));
   bottom: calc(var(--replay-inset, 16px) + 42px);
-  width: min(352px, calc(100% - 32px));
+  width: min(328px, calc(100% - 32px));
   max-height: min(
-    560px,
+    520px,
     calc(
       100% - var(--topbar-clearance-y, 64px) - var(--replay-inset, 16px) - 58px
     )
   );
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding: 12px 14px;
   overflow-y: auto;
   overflow-x: hidden;
   border: 1px solid var(--chrome-border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--glass-fill), var(--surface);
   box-shadow: var(--glass-edge), var(--shadow);
   color: var(--text);
@@ -51,14 +51,26 @@
 .replay-hud-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
 }
+.replay-hud-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
 .replay-hud h2 {
-  margin: 0 0 4px;
+  margin: 0;
   font-size: 14px;
   font-weight: 600;
   font-family: inherit;
+  white-space: nowrap;
+}
+.replay-hud-header .icon-button {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px;
 }
 .replay-badge {
   display: inline-block;
@@ -223,6 +235,42 @@
   flex-shrink: 0;
   color: var(--text);
   font-size: 16px;
+}
+.replay-details {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.replay-details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 550;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0;
+  transition: color 0.14s ease;
+}
+.replay-details summary::-webkit-details-marker {
+  display: none;
+}
+.replay-details summary::after {
+  content: "Show";
+  color: var(--brand-text);
+  font-weight: 500;
+}
+.replay-details[open] summary::after {
+  content: "Hide";
+}
+.replay-details summary:hover {
+  color: var(--text);
+}
+.replay-details .replay-types {
+  margin-top: 6px;
+}
+.replay-details .replay-feed {
+  margin-top: 6px;
 }
 .replay-feed {
   flex: 1 0 auto;

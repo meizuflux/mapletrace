@@ -98,9 +98,10 @@ const edgeTypes = { thread: ThreadEdge };
 const isNarrowViewport = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(max-width: 900px)").matches;
-// A replay's expanded run panel covers the left of the board; story fits make room for it.
+// Only an active replay run makes room on the canvas; clicking the finished summary opens a lightweight popover.
 const isRunPanelOpen = () =>
-  typeof document !== "undefined" && !!document.querySelector(".replay-hud");
+  typeof document !== "undefined" &&
+  !!document.querySelector('.replay-hud[data-finished="false"]');
 
 /** One React Flow thread for an API relationship, shared by both views. */
 function threadEdge(e: EvidenceEdge): Edge<ThreadData> {

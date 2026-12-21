@@ -139,26 +139,27 @@ export function ReplayHud({
         id="replay-hud"
         aria-label={title}
         data-live={live}
+        data-finished={replay.finished}
       >
-      <header className="replay-hud-header">
-        <div>
-          <h2>{title}</h2>
-          <span className="replay-badge" data-timing={replay.timing}>
-            Timing: {timingLabel(replay)}
-          </span>
-        </div>
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Collapse run panel"
-          onClick={() => {
-            setExpanded(false);
-            setDismissedFinish(true);
-          }}
-        >
-          <ChevronDown size={16} aria-hidden="true" />
-        </button>
-      </header>
+        <header className="replay-hud-header">
+          <div className="replay-hud-title">
+            <h2>{title}</h2>
+            <span className="replay-badge" data-timing={replay.timing}>
+              Timing: {timingLabel(replay)}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Collapse run panel"
+            onClick={() => {
+              setExpanded(false);
+              setDismissedFinish(true);
+            }}
+          >
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+        </header>
 
       {replay.failed && (
         <div className="replay-failure" role="alert">
@@ -264,14 +265,15 @@ export function ReplayHud({
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              className="text-button"
-              disabled={replay.finished}
-              onClick={replay.skipToEnd}
-            >
-              <SkipForward size={14} aria-hidden="true" /> Skip to end
-            </button>
+            {!replay.finished && (
+              <button
+                type="button"
+                className="text-button"
+                onClick={replay.skipToEnd}
+              >
+                <SkipForward size={14} aria-hidden="true" /> Skip to end
+              </button>
+            )}
           </div>
         </>
       )}
@@ -307,12 +309,6 @@ export function ReplayHud({
           </div>
         ))}
       </dl>
-      {recordTypes.length > 0 && (
-        <p className="replay-types">
-          {recordTypes.map(([name, count]) => `${name} ${count}`).join(" · ")}
-        </p>
-      )}
-
       <div className="replay-cost" aria-label="Model cost of this recording">
         <div className="replay-cost-label">
           <span>Model cost of this recording</span>
@@ -324,15 +320,50 @@ export function ReplayHud({
         <strong>{formatCost(p.costUsd)}</strong>
       </div>
 
-      <ol className="replay-feed" role="log" aria-label="Run events">
-        {feed.map(({ event, count }) => (
-          <li key={event.seq} data-phase={event.phase}>
-            <time>{formatDuration(event.tMs)}</time>
-            {describeEvent(event)}
-            {count > 1 && <span className="replay-feed-count">×{count}</span>}
-          </li>
-        ))}
-      </ol>
+      {!replay.finished ? (
+        <>
+          {recordTypes.length > 0 && (
+            <p className="replay-types">
+              {recordTypes
+                .map(([name, count]) => `${name} ${count}`)
+                .join(" · ")}
+            </p>
+          )}
+          <ol className="replay-feed" role="log" aria-label="Run events">
+            {feed.map(({ event, count }) => (
+              <li key={event.seq} data-phase={event.phase}>
+                <time>{formatDuration(event.tMs)}</time>
+                {describeEvent(event)}
+                {count > 1 && (
+                  <span className="replay-feed-count">×{count}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <details className="replay-details">
+          <summary>Event log ({feed.length})</summary>
+          {recordTypes.length > 0 && (
+            <p className="replay-types">
+              {recordTypes
+                .map(([name, count]) => `${name} ${count}`)
+                .join(" · ")}
+            </p>
+          )}
+          <ol className="replay-feed" role="log" aria-label="Run events">
+            {feed.map(({ event, count }) => (
+              <li key={event.seq} data-phase={event.phase}>
+                <time>{formatDuration(event.tMs)}</time>
+                {describeEvent(event)}
+                {count > 1 && (
+                  <span className="replay-feed-count">×{count}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       </aside>
     </>
   );
