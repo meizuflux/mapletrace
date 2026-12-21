@@ -25,9 +25,8 @@ _COMM_TYPES = {"message", "call", "email"}
 class Context:
     """Derived lookups shared by every stage: who a record is about, credential owners, aliases."""
 
-    def __init__(self, case: Case, results):
+    def __init__(self, case: Case):
         self.case = case
-        self.results = results
         self.cred_owner: dict[str, tuple[int, list[int]]] = {}
         self.alias_person: dict[int, tuple[int, str, list[int]]] = {}  # entity -> (person, rule, evidence record ids)
         self._build_credentials()
@@ -155,8 +154,6 @@ def colocation(ctx: Context, min_days: int = 2) -> list[Item]:
     tol = timedelta(minutes=15)
     for i, a in enumerate(subjects):
         for b in subjects[i + 1:]:
-            if case.etype(a) == case.etype(b) == "person" and a == b:
-                continue
             hits = []
             pb = sorted(pts[b])
             j0 = 0

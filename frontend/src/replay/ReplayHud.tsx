@@ -161,209 +161,213 @@ export function ReplayHud({
           </button>
         </header>
 
-      {replay.failed && (
-        <div className="replay-failure" role="alert">
-          <strong>Analysis failed</strong>
-          <p>
-            {replay.failureMessage ??
-              "This analysis didn't finish. Any board you can see is from the previous completed run, and the activity list below only goes part of the way through."}
-          </p>
-          <a
-            href="/projects"
-            onClick={(event) => {
-              if (
-                !onProjects ||
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey ||
-                event.button !== 0
-              )
-                return;
-              event.preventDefault();
-              onProjects();
-            }}
-          >
-            Back to projects
-          </a>
-        </div>
-      )}
-
-      {live ? (
-        <p className="replay-clock">
-          Running now · {formatDuration(replay.clockMs)} elapsed
-        </p>
-      ) : replay.loading && !replay.timing ? (
-        <p className="replay-clock">Loading the run…</p>
-      ) : !replay.timing ? (
-        <p className="replay-clock">Timing for this run isn't available.</p>
-      ) : (
-        <>
-          <p className="replay-clock">
-            {replay.finished ? (
-              <>
-                Finished —{" "}
-                {replay.timing === "recorded" ? "the recorded run" : "the run"}{" "}
-                lasted {formatDuration(replay.endMs)}
-              </>
-            ) : (
-              <>
-                Playing back{" "}
-                {replay.timing === "recorded" ? "the recorded run" : "the run"}{" "}
-                — {formatDuration(replay.clockMs)} of{" "}
-                {formatDuration(replay.endMs)}
-              </>
-            )}
-            {!replay.finished && (
-              <>
-                <br />
-                <em className="replay-slowed" data-pace={replay.pace?.kind}>
-                  {paceNote(replay.pace, replay.speed)}
-                </em>
-              </>
-            )}
-          </p>
-          <div
-            className="replay-bar"
-            role="progressbar"
-            aria-label="Replay position"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(percent)}
-          >
-            <span style={{ width: `${percent}%` }} />
-          </div>
-          <div className="replay-controls">
-            <button
-              type="button"
-              className="text-button"
-              onClick={replay.togglePlaying}
+        {replay.failed && (
+          <div className="replay-failure" role="alert">
+            <strong>Analysis failed</strong>
+            <p>
+              {replay.failureMessage ??
+                "This analysis didn't finish. Any board you can see is from the previous completed run, and the activity list below only goes part of the way through."}
+            </p>
+            <a
+              href="/projects"
+              onClick={(event) => {
+                if (
+                  !onProjects ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey ||
+                  event.button !== 0
+                )
+                  return;
+                event.preventDefault();
+                onProjects();
+              }}
             >
+              Back to projects
+            </a>
+          </div>
+        )}
+
+        {live ? (
+          <p className="replay-clock">
+            Running now · {formatDuration(replay.clockMs)} elapsed
+          </p>
+        ) : replay.loading && !replay.timing ? (
+          <p className="replay-clock">Loading the run…</p>
+        ) : !replay.timing ? (
+          <p className="replay-clock">Timing for this run isn't available.</p>
+        ) : (
+          <>
+            <p className="replay-clock">
               {replay.finished ? (
                 <>
-                  <RotateCcw size={14} aria-hidden="true" /> Replay run
-                </>
-              ) : replay.playing ? (
-                <>
-                  <Pause size={14} aria-hidden="true" /> Pause
+                  Finished —{" "}
+                  {replay.timing === "recorded"
+                    ? "the recorded run"
+                    : "the run"}{" "}
+                  lasted {formatDuration(replay.endMs)}
                 </>
               ) : (
                 <>
-                  <Play size={14} aria-hidden="true" /> Play
+                  Playing back{" "}
+                  {replay.timing === "recorded"
+                    ? "the recorded run"
+                    : "the run"}{" "}
+                  — {formatDuration(replay.clockMs)} of{" "}
+                  {formatDuration(replay.endMs)}
                 </>
               )}
-            </button>
-            <div className="replay-speeds" role="group" aria-label="Speed">
-              {speeds.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  aria-pressed={replay.speed === s}
-                  onClick={() => replay.setSpeed(s)}
-                >
-                  {s}×
-                </button>
-              ))}
+              {!replay.finished && (
+                <>
+                  <br />
+                  <em className="replay-slowed" data-pace={replay.pace?.kind}>
+                    {paceNote(replay.pace, replay.speed)}
+                  </em>
+                </>
+              )}
+            </p>
+            <div
+              className="replay-bar"
+              role="progressbar"
+              aria-label="Replay position"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(percent)}
+            >
+              <span style={{ width: `${percent}%` }} />
             </div>
-            {!replay.finished && (
+            <div className="replay-controls">
               <button
                 type="button"
                 className="text-button"
-                onClick={replay.skipToEnd}
+                onClick={replay.togglePlaying}
               >
-                <SkipForward size={14} aria-hidden="true" /> Skip to end
+                {replay.finished ? (
+                  <>
+                    <RotateCcw size={14} aria-hidden="true" /> Replay run
+                  </>
+                ) : replay.playing ? (
+                  <>
+                    <Pause size={14} aria-hidden="true" /> Pause
+                  </>
+                ) : (
+                  <>
+                    <Play size={14} aria-hidden="true" /> Play
+                  </>
+                )}
               </button>
-            )}
-          </div>
-        </>
-      )}
+              <div className="replay-speeds" role="group" aria-label="Speed">
+                {speeds.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-pressed={replay.speed === s}
+                    onClick={() => replay.setSpeed(s)}
+                  >
+                    {s}×
+                  </button>
+                ))}
+              </div>
+              {!replay.finished && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={replay.skipToEnd}
+                >
+                  <SkipForward size={14} aria-hidden="true" /> Skip to end
+                </button>
+              )}
+            </div>
+          </>
+        )}
 
-      <ol className="replay-phases" aria-label="Run phases">
-        {phaseOrder.map(({ id, label }) => {
-          const phase = p.phases[id];
-          return (
-            <li key={id} data-status={phase.status}>
-              <span>{label}</span>
-              <small>
-                {phase.status === "done"
-                  ? formatDuration(phase.durationMs ?? 0)
-                  : phase.status === "running"
-                    ? "running"
-                    : "waiting"}
-              </small>
-            </li>
-          );
-        })}
-      </ol>
+        <ol className="replay-phases" aria-label="Run phases">
+          {phaseOrder.map(({ id, label }) => {
+            const phase = p.phases[id];
+            return (
+              <li key={id} data-status={phase.status}>
+                <span>{label}</span>
+                <small>
+                  {phase.status === "done"
+                    ? formatDuration(phase.durationMs ?? 0)
+                    : phase.status === "running"
+                      ? "running"
+                      : "waiting"}
+                </small>
+              </li>
+            );
+          })}
+        </ol>
 
-      <dl className="replay-counters">
-        {counters.map(([name, value]) => (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd>
-              <CountUp
-                value={value}
-                duration={name === "AI suggestions" ? 700 : 350}
-              />
-            </dd>
+        <dl className="replay-counters">
+          {counters.map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>
+                <CountUp
+                  value={value}
+                  duration={name === "AI suggestions" ? 700 : 350}
+                />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="replay-cost" aria-label="Model cost of this recording">
+          <div className="replay-cost-label">
+            <span>Model cost of this recording</span>
+            <small>
+              {formatTokens(p.inputTokens)} in · {formatTokens(p.outputTokens)}{" "}
+              out
+            </small>
           </div>
-        ))}
-      </dl>
-      <div className="replay-cost" aria-label="Model cost of this recording">
-        <div className="replay-cost-label">
-          <span>Model cost of this recording</span>
-          <small>
-            {formatTokens(p.inputTokens)} in · {formatTokens(p.outputTokens)}{" "}
-            out
-          </small>
+          <strong>{formatCost(p.costUsd)}</strong>
         </div>
-        <strong>{formatCost(p.costUsd)}</strong>
-      </div>
 
-      {!replay.finished ? (
-        <>
-          {recordTypes.length > 0 && (
-            <p className="replay-types">
-              {recordTypes
-                .map(([name, count]) => `${name} ${count}`)
-                .join(" · ")}
-            </p>
-          )}
-          <ol className="replay-feed" role="log" aria-label="Run events">
-            {feed.map(({ event, count }) => (
-              <li key={event.seq} data-phase={event.phase}>
-                <time>{formatDuration(event.tMs)}</time>
-                {describeEvent(event)}
-                {count > 1 && (
-                  <span className="replay-feed-count">×{count}</span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </>
-      ) : (
-        <details className="replay-details">
-          <summary>Event log ({feed.length})</summary>
-          {recordTypes.length > 0 && (
-            <p className="replay-types">
-              {recordTypes
-                .map(([name, count]) => `${name} ${count}`)
-                .join(" · ")}
-            </p>
-          )}
-          <ol className="replay-feed" role="log" aria-label="Run events">
-            {feed.map(({ event, count }) => (
-              <li key={event.seq} data-phase={event.phase}>
-                <time>{formatDuration(event.tMs)}</time>
-                {describeEvent(event)}
-                {count > 1 && (
-                  <span className="replay-feed-count">×{count}</span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </details>
-      )}
+        {!replay.finished ? (
+          <>
+            {recordTypes.length > 0 && (
+              <p className="replay-types">
+                {recordTypes
+                  .map(([name, count]) => `${name} ${count}`)
+                  .join(" · ")}
+              </p>
+            )}
+            <ol className="replay-feed" role="log" aria-label="Run events">
+              {feed.map(({ event, count }) => (
+                <li key={event.seq} data-phase={event.phase}>
+                  <time>{formatDuration(event.tMs)}</time>
+                  {describeEvent(event)}
+                  {count > 1 && (
+                    <span className="replay-feed-count">×{count}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : (
+          <details className="replay-details">
+            <summary>Event log ({feed.length})</summary>
+            {recordTypes.length > 0 && (
+              <p className="replay-types">
+                {recordTypes
+                  .map(([name, count]) => `${name} ${count}`)
+                  .join(" · ")}
+              </p>
+            )}
+            <ol className="replay-feed" role="log" aria-label="Run events">
+              {feed.map(({ event, count }) => (
+                <li key={event.seq} data-phase={event.phase}>
+                  <time>{formatDuration(event.tMs)}</time>
+                  {describeEvent(event)}
+                  {count > 1 && (
+                    <span className="replay-feed-count">×{count}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
       </aside>
     </>
   );

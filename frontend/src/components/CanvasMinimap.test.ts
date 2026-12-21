@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   clampViewToContent,
   dragView,
+  drawingTransform,
   flowToMap,
   frameContent,
   grabOffset,
@@ -13,6 +14,23 @@ import {
 const pins = { x: 100, y: 200, width: 800, height: 500 };
 
 describe("minimap navigation bounds", () => {
+  it("aligns cached pins with the viewport after panning and zooming beyond the board", () => {
+    const drawing = frameContent(pins);
+    for (const view of [
+      { x: -1600, y: 200, width: 700, height: 400 },
+      { x: 300, y: -900, width: 1200, height: 3000 },
+    ]) {
+      const frame = frameContent(unionBounds(pins, view), { pins });
+      const { x, y, scale } = drawingTransform(drawing, frame);
+      for (const point of [pins, { x: 780, y: 440 }]) {
+        const cached = flowToMap(drawing, point);
+        const expected = flowToMap(frame, point);
+        expect(x + cached.x * scale).toBeCloseTo(expected.x);
+        expect(y + cached.y * scale).toBeCloseTo(expected.y);
+      }
+    }
+  });
+
   it("leaves a view that already covers the pins unchanged", () => {
     expect(
       clampViewToContent({ x: 180, y: 240, width: 300, height: 200 }, pins),

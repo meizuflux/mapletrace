@@ -319,7 +319,9 @@ export function Inspector({
           />
         )}
         {gap?.whyItMatters ? (
-          <p className="inspector-description">{gap.whyItMatters}</p>
+          <p className="inspector-description">
+            {formatPhoneNumber(gap.whyItMatters)}
+          </p>
         ) : structuredInsight ? null : (
           <p className="inspector-description">
             {contradiction ? plainCounts(description) : description}
@@ -329,17 +331,17 @@ export function Inspector({
         {gap?.missing && (
           <section className="inspector-section inspector-structured">
             <h3>What is missing</h3>
-            <p>{gap.missing}</p>
+            <p>{formatPhoneNumber(gap.missing)}</p>
             {gap.direction && (
               <>
                 <h3>How to close it</h3>
-                <p>{gap.direction}</p>
+                <p>{formatPhoneNumber(gap.direction)}</p>
               </>
             )}
             {gap.answer && (
               <>
                 <h3>Partial answer</h3>
-                <p>{gap.answer}</p>
+                <p>{formatPhoneNumber(gap.answer)}</p>
               </>
             )}
           </section>

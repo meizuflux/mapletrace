@@ -120,6 +120,7 @@ export function threadLayout(
   edges: Edge<ThreadData>[],
   placed: Placed[],
   obstacles: Rect[] = [],
+  frozenLabels?: { spots: Map<string, number>; covered: Set<string> },
 ) {
   const byId = new Map(placed.map((node) => [node.id, node]));
   const handles = new Map<string, ReturnType<typeof threadHandles>>();
@@ -130,6 +131,7 @@ export function threadLayout(
     if (!source || !target) return;
     const pair = threadHandles(centre(source), centre(target));
     handles.set(edge.id, pair);
+    if (frozenLabels) return;
     const data = edge.data;
     if (!data) return;
     const badge = data.category === "contradicts" ? (data.badge ?? "") : "";
@@ -151,6 +153,7 @@ export function threadLayout(
       height: box.height + (badge ? 18 : 0),
     });
   });
+  if (frozenLabels) return { handles, ...frozenLabels };
   requests.sort(
     (a, b) => rank(edges[a.order]) - rank(edges[b.order]) || a.order - b.order,
   );

@@ -101,6 +101,17 @@ export function flowToMap(frame: MapFrame, point: Point): Point {
   };
 }
 
+/** Position a cached drawing in the current map as the viewport moves past the pins. */
+export function drawingTransform(drawing: MapFrame, frame: MapFrame) {
+  const origin = flowToMap(frame, drawing.content);
+  const scale = frame.scale / drawing.scale;
+  return {
+    x: origin.x - drawing.offsetX * scale,
+    y: origin.y - drawing.offsetY * scale,
+    scale,
+  };
+}
+
 export function mapToFlow(frame: MapFrame, point: Point): Point {
   return {
     x: frame.content.x + (point.x - frame.offsetX) / frame.scale,

@@ -24,6 +24,7 @@ import { Focus, Network, Search, X } from "lucide-react";
 import type { CaseData, EvidenceEdge } from "../api/types";
 import { CanvasMinimap, ZoomReadout, nodeSize } from "./CanvasMinimap";
 import { boundsOf } from "./minimap-geometry";
+import { pinHandles } from "./PinHandles";
 import { EvidenceNode, type PinData } from "./EvidenceNode";
 import { ThreadEdge, type ThreadData } from "./ThreadEdge";
 import { arrangePins, getPinDimensions, settlePinMoves } from "./board-layout";
@@ -474,6 +475,8 @@ function BoardCanvas({
               : { x: 100 + n.position.x, y: n.position.y * 1.2 },
             width: dim.width,
             height: dim.height,
+            measured: dim,
+            handles: pinHandles(dim.width, dim.height),
             data: {
               ...n,
               ...wording,
@@ -909,8 +912,12 @@ function BoardCanvas({
         ]
       : [];
     const dragging = placedCards.some((node) => node.dragging);
-    const result = threadLayout(edgeList, placedCards, obstacles);
-    if (dragging) return { ...result, ...lastSpots.current };
+    const result = threadLayout(
+      edgeList,
+      placedCards,
+      obstacles,
+      dragging ? lastSpots.current : undefined,
+    );
     lastSpots.current = { spots: result.spots, covered: result.covered };
     return result;
   }, [edgeList, placedCards, storyMode, expandedId]);
@@ -1207,6 +1214,11 @@ function BoardCanvas({
               fitView={!growing && !morph.handoff}
               defaultViewport={morph.handoff?.viewport}
               fitViewOptions={{ padding: fitPadding, ...fitZoom }}
+              // Replay and morph animations need their offscreen endpoints.
+              // Expanded story cards can extend beyond their node bounds.
+              onlyRenderVisibleElements={
+                !storyMode && !growing && !morph.morphing
+              }
               panOnScroll
               panOnScrollSpeed={1}
               zoomOnScroll={false}

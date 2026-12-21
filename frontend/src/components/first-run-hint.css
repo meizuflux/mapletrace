@@ -86,9 +86,3 @@
     justify-content: center;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .first-run-hint {
-    transition: none;
-  }
-}

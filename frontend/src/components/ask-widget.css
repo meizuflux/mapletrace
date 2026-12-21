@@ -107,7 +107,6 @@
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-  cursor: pointer;
   transition:
     border-color 0.16s ease,
     background-color 0.16s ease,
@@ -168,7 +167,6 @@
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  cursor: pointer;
   transition:
     color 0.16s ease,
     background-color 0.16s ease,
@@ -198,11 +196,9 @@
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 0;
   border-radius: 7px;
   background: #ffffff12;
   color: var(--muted);
-  cursor: pointer;
   transition:
     background-color 0.16s ease,
     color 0.16s ease,
@@ -225,11 +221,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ask-widget,
-  .ask-widget .ask-chips,
-  .ask-widget .ask-chips li,
-  .ask-chip,
-  .ask-suggestions-trigger {
-    transition: none;
+  .ask-widget .ask-chips li {
     transform: none;
   }
 }

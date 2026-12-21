@@ -170,7 +170,8 @@ export function getStoryPadding(options: {
     window.matchMedia("(max-width: 540px)").matches;
   const besideDock = !isNarrow && (options.dockOpen ?? false);
   const runPanelRight = !isNarrow && (options.runPanelOpen ?? false);
-  const top = `${Math.max(68, Math.round(options.topbarClearance ?? 68))}px` as PaddingPx;
+  const top =
+    `${Math.max(68, Math.round(options.topbarClearance ?? 68))}px` as PaddingPx;
   return {
     top,
     bottom: isPhone ? "64px" : isNarrow ? "96px" : "88px",

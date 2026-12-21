@@ -5,7 +5,8 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
-import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
+import { PinHandles } from "./PinHandles";
+import { type Node, type NodeProps } from "@xyflow/react";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -88,21 +89,6 @@ export type StoryGroupData = {
   onToggle: () => void;
 };
 
-function Handles() {
-  return (
-    <>
-      {[Position.Top, Position.Right, Position.Bottom, Position.Left].map(
-        (side) => (
-          <span key={side}>
-            <Handle id={`target-${side}`} type="target" position={side} />
-            <Handle id={`source-${side}`} type="source" position={side} />
-          </span>
-        ),
-      )}
-    </>
-  );
-}
-
 const arriveStyle = (from?: {
   x: number;
   y: number;
@@ -167,7 +153,7 @@ export const StoryCardNode = memo(function StoryCardNode({
         ...arriveStyle(data.arriveFrom),
       }}
     >
-      <Handles />
+      <PinHandles />
       <article
         className={`story-card kind-${cardKind(data.type)} ${mark ? `has-origin origin-${mark}` : ""} ${data.hero ? "is-hero" : ""} ${data.expanded ? "is-expanded" : ""} ${data.certainty === "inferred" ? "is-inferred" : ""} ${data.gapId ? "has-gap" : ""} ${data.active ? "active" : ""} ${data.isFocused ? "is-focused" : ""}`}
         onKeyDown={onKeyDown}
@@ -380,7 +366,7 @@ export const StoryGroupNode = memo(function StoryGroupNode({
       className="story-node"
       style={{ width: data.width, height: data.height }}
     >
-      <Handles />
+      <PinHandles />
       <button
         type="button"
         className={`story-group kind-${cardKind(data.nodeType)} ${open ? "is-open" : ""} ${data.isFocused ? "is-focused" : ""}`}

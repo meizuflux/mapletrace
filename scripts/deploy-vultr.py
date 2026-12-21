@@ -208,13 +208,17 @@ def prepare_volume(args, instance_id, state=None):
 
 
 
+def _valid_bucket(bucket):
+    return bool(re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", bucket) and ".." not in bucket)
+
+
 def backup_config(endpoint_url, bucket, access, secret):
     if not access or not secret or any("\n" in x or "\r" in x for x in (access, secret)):
         raise ValueError("Object Storage returned invalid credentials")
     endpoint = urlparse(endpoint_url)
     if endpoint.scheme != "https" or not endpoint.hostname or endpoint.username or endpoint.password or endpoint.path not in ("", "/") or endpoint.query or endpoint.fragment:
         raise ValueError("Backup endpoint must be an HTTPS object-storage origin")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", bucket) or ".." in bucket:
+    if not _valid_bucket(bucket):
         raise ValueError("Invalid backup bucket name")
     config = configparser.RawConfigParser()
     config["vultr"] = {"type": "s3", "provider": "Other", "env_auth": "false", "access_key_id": access,
@@ -247,7 +251,7 @@ def prepare_object_storage(args, state):
     else:
         raise TimeoutError(f"Object Storage {storage_id} did not become ready; retry with --object-storage-id {storage_id}")
     bucket = args.backup_bucket or state.data.get("backup_bucket") or "mapletrace-" + storage_id.lower()
-    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", bucket) or ".." in bucket:
+    if not _valid_bucket(bucket):
         raise ValueError("Invalid backup bucket name")
     state.set(object_storage_id=storage_id, backup_bucket=bucket)
     existing = api("GET", f"/object-storage/{storage_id}/bucket").get("buckets", [])
@@ -482,7 +486,7 @@ def main():
                 raise ValueError("IPv4 required")
         except ValueError:
             parser().error("--ssh-cidr must be an IPv4 CIDR (deployment connects over IPv4)")
-    if args.backup_bucket and (not re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", args.backup_bucket) or ".." in args.backup_bucket):
+    if args.backup_bucket and not _valid_bucket(args.backup_bucket):
         parser().error("--backup-bucket must be a valid bucket name")
     if args.volume_size_gb is not None and args.volume_size_gb <= 0:
         parser().error("--volume-size-gb must be positive")

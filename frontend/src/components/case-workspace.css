@@ -198,7 +198,6 @@
     left: var(--toolbar-left);
   }
   .case-content-panel {
-    left: var(--toolbar-clearance);
     right: 10px;
     bottom: 10px;
   }

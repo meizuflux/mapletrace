@@ -67,7 +67,7 @@ def test_status_lists_deterministic_suggestions(api):
     _service(appmod, cache_dir, ToolFake(messages=iter([])))
     st = client.get("/chat/status", params={"case_id": case_id}).json()
     assert st["available"] is True and st["authoritative"] is True and st["case_id"] == case_id
-    assert st["live"] is False and st["mode"] == "replay" and "API key" in st["reason"]
+    assert st["live"] is False and st["mode"] == "replay" and "aren't available" in st["reason"]
     assert 3 <= len(st["suggestions"]) <= 5
     assert all(s["recorded"] is False and s["question"].endswith("?") for s in st["suggestions"])
     again = client.get("/chat/status", params={"case_id": case_id}).json()

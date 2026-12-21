@@ -1,10 +1,9 @@
 import { ArrowUp } from "lucide-react";
-import { type Ref, useState } from "react";
+import { useState } from "react";
 
 /** Free-typed questions always go to the model live (billed), so they need a live connection. */
 export function ChatComposer({
   inputId,
-  inputRef,
   live,
   available,
   pending,
@@ -13,14 +12,11 @@ export function ChatComposer({
   onCancel,
 }: {
   inputId: string;
-  inputRef?: Ref<HTMLTextAreaElement>;
   live: boolean;
   available: boolean;
   pending: boolean;
   /** The previous answer is still playing: the draft can be typed but not sent yet. */
   holding?: boolean;
-  /** Kept for callers: the plain recorded-answers copy is the same either way when not live. */
-  replayOnly?: boolean;
   onAsk: (text: string) => boolean;
   onCancel: () => void;
 }) {
@@ -41,7 +37,6 @@ export function ChatComposer({
         </label>
         <textarea
           id={inputId}
-          ref={inputRef}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder={

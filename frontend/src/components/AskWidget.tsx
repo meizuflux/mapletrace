@@ -49,7 +49,8 @@ export function AskWidget({
   );
   const hasSuggestions = available && suggestions.length > 0;
   const canSend = Boolean(draft.trim()) && freeFormEnabled;
-  const suggestionsOpen = hasSuggestions && !dismissed && (showSuggestions || hovered);
+  const suggestionsOpen =
+    hasSuggestions && !dismissed && (showSuggestions || hovered);
 
   const submit = (text: string, recordedSuggestion = false) => {
     if (
