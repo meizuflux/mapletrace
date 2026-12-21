@@ -89,10 +89,14 @@ export function evidenceKindLabel(kind: string): string {
   return EVIDENCE_KIND_LABELS[key] ?? humanizeLabel(key);
 }
 
-/** Bare US numbers read as labels: `+14085550147` → `+1 408-555-0147`. Anything else is unchanged, so cited text is never rewritten. */
+/**
+ * Bare US numbers read as labels: `+14085550147` → `+1 408-555-0147`, including
+ * numbers embedded in a longer title or sentence ("Who uses +14085550147?").
+ * Non-US numbers and all other text are unchanged. Display only — callers must
+ * not apply this to cited excerpts, metadata values, or search queries.
+ */
 export function formatPhoneNumber(value: string): string {
-  const match = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(value.trim());
-  return match ? `+1 ${match[1]}-${match[2]}-${match[3]}` : value;
+  return value.replace(/\+1(\d{3})(\d{3})(\d{4})\b/g, "+1 $1-$2-$3");
 }
 
 /**

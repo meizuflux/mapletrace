@@ -183,6 +183,12 @@ describe("plainSummary", () => {
       "from halvorsen_iphone.csv, the device owner",
     );
   });
+
+  it("formats phone numbers embedded in a summary", () => {
+    expect(plainSummary("+14085550147 took part alongside the owner")).toBe(
+      "+1 408-555-0147 took part alongside the owner",
+    );
+  });
 });
 
 describe("supportingSources", () => {
