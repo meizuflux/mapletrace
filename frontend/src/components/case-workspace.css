@@ -250,18 +250,25 @@
   );
   transition: left 0.15s ease;
 }
-/* Pushed right, the run summary would meet the centred Story / Full graph switch, so the switch drops one row,
-   as it does on narrow boards. */
-.case-workspace:has(.case-toolbar[data-expanded="true"]):has(
-    .replay-chip,
-    .replay-hud
-  )
-  .board-view-switch {
-  top: calc(var(--topbar-clearance-y, 68px) + 46px);
+/* When the toolbar is expanded on narrower boards or with the dock open, drop the run summary below the view switch
+   rather than nudging the Story / Full graph switch down. */
+@media (max-width: 1440px) {
+  .case-workspace:has(.case-toolbar[data-expanded="true"]):has(
+      .review-dock.is-open
+    )
+    :is(.replay-hud, .replay-chip) {
+    top: calc(var(--topbar-clearance-y, 64px) + 46px);
+  }
+}
+@media (max-width: 1040px) {
+  .case-workspace:has(.case-toolbar[data-expanded="true"])
+    :is(.replay-hud, .replay-chip) {
+    top: calc(var(--topbar-clearance-y, 64px) + 46px);
+  }
 }
 /* The run panel ends above the minimap, which shares the left of the board with it. */
 .case-board-panel:has(.board-minimap) .replay-hud {
   max-height: calc(
-    100% - var(--topbar-clearance-y, 68px) - var(--minimap-height, 176px) - 32px
+    100% - var(--topbar-clearance-y, 64px) - var(--minimap-height, 176px) - 32px
   );
 }
