@@ -1,4 +1,4 @@
-import { ArrowUp, List, MessageSquareText } from "lucide-react";
+import { ArrowUp, ChevronUp, MessageSquareText } from "lucide-react";
 import { useId, useState, type CSSProperties } from "react";
 import { queueQuestion } from "./chat-handoff";
 import { useCaseChat } from "./useCaseChat";
@@ -23,7 +23,7 @@ export function submitToChat(
 
 /**
  * Small "Ask a question" box on the evidence board. It renders no answers: submitting opens the chat tab, which asks the
- * question and plays the answer there. Sits above the minimap and zoom controls, clear of the legend. Suggested
+ * question and plays the answer there. Sits in the bottom strip, clear of the minimap, controls and legend. Suggested
  * questions stay hidden until the box is hovered or focused, then rise above it without moving it.
  */
 export function AskWidget({
@@ -38,13 +38,15 @@ export function AskWidget({
 }) {
   const chat = useCaseChat(caseId, { enabled });
   const [draft, setDraft] = useState("");
-  const [showRecorded, setShowRecorded] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const suggestionsId = useId();
   const available = enabled && chat.status?.available === true;
   const freeFormEnabled = available && chat.live;
-  const recorded = (chat.status?.suggestions ?? []).filter(
+  const suggestions = (chat.status?.suggestions ?? []).filter(
     (s) => s.recorded || chat.live,
   );
+  const hasSuggestions = available && suggestions.length > 0;
+  const canSend = Boolean(draft.trim()) && freeFormEnabled;
 
   const submit = (text: string, recordedSuggestion = false) => {
     if (
@@ -56,28 +58,29 @@ export function AskWidget({
         recordedSuggestion,
         onAsk,
       )
-    )
+    ) {
       setDraft("");
+      setShowSuggestions(false);
+    }
   };
 
   return (
     <form
       className="ask-widget"
       aria-label="Ask a question"
+      data-suggestions-open={showSuggestions}
       onSubmit={(event) => {
         event.preventDefault();
         submit(draft);
       }}
     >
-      {available && recorded.length > 0 && (
+      {hasSuggestions && (
         <ul
           id={suggestionsId}
           className="ask-chips"
           aria-label="Suggested questions"
-          hidden={!chat.live && !showRecorded}
-          data-open={!chat.live && showRecorded}
         >
-          {recorded.slice(0, 3).map((s, i, all) => (
+          {suggestions.slice(0, 3).map((s, i, all) => (
             // Nearest the box rises first.
             <li
               key={s.question}
@@ -90,7 +93,6 @@ export function AskWidget({
               <button
                 type="button"
                 className="ask-chip"
-                title={s.question}
                 onClick={() => submit(s.question, s.recorded)}
               >
                 {s.question}
@@ -111,40 +113,30 @@ export function AskWidget({
           onChange={(event) => setDraft(event.target.value)}
           disabled={!freeFormEnabled}
           placeholder={
-            !available
-              ? "Chat is unavailable"
-              : chat.live
-                ? "Ask about the evidence…"
-                : "Pick a suggested question"
+            !available ? "Chat is unavailable" : "Ask a question about the data"
           }
         />
-        {!chat.live && available && recorded.length > 0 && (
+        {hasSuggestions && (
           <button
             type="button"
-            className="ask-recorded-toggle"
-            aria-label="Recorded questions"
-            aria-expanded={showRecorded}
+            className="ask-suggestions-trigger"
+            aria-label="Suggested questions"
+            aria-expanded={showSuggestions}
             aria-controls={suggestionsId}
-            onClick={() => setShowRecorded((open) => !open)}
+            onClick={() => setShowSuggestions((open) => !open)}
           >
-            <List size={16} aria-hidden="true" />
+            <ChevronUp size={15} aria-hidden="true" />
           </button>
         )}
         <button
           type="submit"
-          className="ask-send"
+          className={`ask-send${canSend ? " is-ready" : ""}`}
           aria-label="Send question"
-          disabled={!draft.trim() || !freeFormEnabled}
+          disabled={!canSend}
         >
-          <ArrowUp size={15} />
+          <ArrowUp size={15} strokeWidth={2.2} aria-hidden="true" />
         </button>
       </div>
-      {available && !chat.live && (
-        <p className="ask-note">
-          Answers replay recordings made during the final run — no live model
-          calls are made on this demo.
-        </p>
-      )}
     </form>
   );
 }

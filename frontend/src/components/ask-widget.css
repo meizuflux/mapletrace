@@ -44,9 +44,9 @@
 .ask-widget > * {
   pointer-events: auto;
 }
-/* Suggestions are hidden until the box is hovered or focused, then rise above it one by one. They sit in their own
-   layer above the box, so revealing them never moves the box. The bottom padding bridges the gap to the box, so the
-   pointer can travel up to a chip without the list closing. */
+/* Suggestions stay hidden until the box is hovered or focused, then rise above it one by one with a smooth
+   spring-like ease. The bottom padding bridges the gap to the box so the pointer can travel up to a chip without
+   closing the list. */
 .ask-chips {
   position: absolute;
   left: 50%;
@@ -56,71 +56,82 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  width: 100%;
+  max-width: min(340px, calc(100vw - 32px));
   margin: 0;
-  padding: 0 0 8px;
+  padding: 0 0 10px;
   list-style: none;
   pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 0.18s;
 }
 .ask-chips li {
   opacity: 0;
-  transform: translateY(10px) scale(0.98);
+  transform: translateY(10px) scale(0.96);
   transform-origin: bottom center;
   transition:
-    opacity 0.16s ease-out,
-    transform 0.16s ease-out;
-}
-.ask-chips[hidden] {
-  display: none;
+    opacity 0.14s ease-out,
+    transform 0.18s cubic-bezier(0.4, 0, 1, 1);
 }
 .ask-widget:hover .ask-chips,
 .ask-widget:focus-within .ask-chips,
-.ask-chips[data-open="true"] {
+.ask-widget[data-suggestions-open="true"] .ask-chips {
   pointer-events: auto;
+  visibility: visible;
+  transition: visibility 0s linear 0s;
 }
 .ask-widget:hover .ask-chips li,
 .ask-widget:focus-within .ask-chips li,
-.ask-chips[data-open="true"] li {
+.ask-widget[data-suggestions-open="true"] .ask-chips li {
   opacity: 1;
   transform: none;
   transition:
     opacity 0.22s ease-out var(--chip-delay, 0ms),
-    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) var(--chip-delay, 0ms);
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1) var(--chip-delay, 0ms);
 }
 .ask-chip {
   box-shadow: var(--shadow);
   max-width: min(340px, calc(100vw - 32px));
   overflow: hidden;
-  padding: 6px 10px;
+  padding: 7px 12px;
   border: 1px solid var(--chrome-border);
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--surface);
   color: var(--text);
   font-size: 12px;
+  line-height: 1.3;
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .ask-chip:hover,
 .ask-chip:focus-visible {
   border-color: var(--brand-border);
   background: var(--raised);
+  transform: translateY(-1px);
+  outline: none;
 }
 .ask-box {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 4px 4px 4px 12px;
+  min-height: 40px;
+  padding: 4px 5px 4px 12px;
   border: 1px solid var(--chrome-border);
-  border-radius: var(--radius);
+  border-radius: 10px;
   background: var(--surface);
   box-shadow: var(--shadow);
+  transition: border-color 0.16s ease;
 }
+.ask-box:hover,
 .ask-box:focus-within {
-  border-color: var(--brand-border);
-  outline: 2px solid var(--focus-ring, #8ed5ff);
-  outline-offset: 2px;
+  border-color: #44566a;
 }
 .ask-box svg:first-child {
   flex: none;
@@ -129,53 +140,77 @@
 .ask-box input {
   flex: 1;
   min-width: 0;
+  padding: 5px 0;
   border: 0;
   background: transparent;
   color: var(--text);
   font-size: 13px;
 }
-.ask-box input:focus {
+.ask-box input:focus,
+.ask-box input:focus-visible {
   outline: none;
 }
 .ask-box input:disabled {
-  cursor: default;
+  cursor: pointer;
 }
-.ask-note {
-  margin: -4px 4px 0;
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.4;
-  text-align: center;
-}
-.ask-recorded-toggle {
+.ask-suggestions-trigger {
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--chrome-border);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
   border-radius: 6px;
-  background: var(--surface);
-  color: var(--brand-text);
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
+  transition:
+    color 0.16s ease,
+    background-color 0.16s ease,
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.ask-recorded-toggle:focus-visible {
-  outline: 2px solid var(--focus-ring, #8ed5ff);
-  outline-offset: 2px;
+.ask-suggestions-trigger:hover {
+  color: var(--text);
+  background: #ffffff0f;
+}
+.ask-suggestions-trigger:focus-visible {
+  outline: none;
+  color: var(--text);
+  background: #ffffff14;
+}
+.ask-widget:hover .ask-suggestions-trigger,
+.ask-widget:focus-within .ask-suggestions-trigger,
+.ask-widget[data-suggestions-open="true"] .ask-suggestions-trigger {
+  color: var(--text);
+  transform: rotate(180deg);
 }
 .ask-send {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 0;
-  border-radius: 6px;
-  background: var(--brand-text);
-  color: #0b1118;
+  border-radius: 7px;
+  background: #ffffff12;
+  color: var(--muted);
   cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    opacity 0.16s ease;
+}
+.ask-send.is-ready {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.ask-send.is-ready:hover {
+  background: var(--brand-200);
 }
 .ask-send:disabled {
-  opacity: 0.35;
+  opacity: 0.7;
   cursor: default;
 }
 .ask-send:focus-visible {
@@ -184,7 +219,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ask-widget,
-  .ask-widget .ask-chips li {
+  .ask-widget .ask-chips,
+  .ask-widget .ask-chips li,
+  .ask-chip,
+  .ask-suggestions-trigger {
     transition: none;
     transform: none;
   }
