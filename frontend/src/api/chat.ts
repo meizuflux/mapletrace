@@ -1,6 +1,6 @@
 import { resolveApiBase } from "./client";
 
-/** Backend case chat contract (see frontend/CHAT.md). This adapter never supplies mock answers. */
+/** Backend case chat contract. This adapter never supplies mock answers. */
 export type ChatCitation = {
   evidence_id: string;
   locator: Record<string, unknown> | string;
@@ -48,7 +48,7 @@ export type ChatReply = {
   /** Every model response came from the recorded cache: no model call was billed. */
   replayed?: boolean;
   model_calls?: number;
-  /** The answer's tool loop in order (backend/TRACE.md). */
+  /** The answer's tool loop in order. */
   steps?: ChatStep[];
 };
 

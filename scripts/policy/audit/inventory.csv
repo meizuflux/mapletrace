@@ -1,0 +1,96 @@
+baseline_path,bytes,after_bytes,claims_by_original_line_or_topic,implementation_or_scope
+.agents/skills/impeccable/SKILL.md,14270,14099,J8-21 routing and design intent; M14 duplicate product; R22-29 setup; J30-47 modes; R48-end commands,scripts/policy/check.py; command-metadata.json
+.agents/skills/impeccable/agents/impeccable_asset_producer.toml,8476,8476,J impeccable_asset_producer design and workflow decisions,optional skill
+.agents/skills/impeccable/agents/impeccable_documenter.toml,3698,3698,J impeccable_documenter design and workflow decisions,optional skill
+.agents/skills/impeccable/agents/impeccable_finish_reviewer.toml,16676,16676,J impeccable_finish_reviewer design and workflow decisions,optional skill
+.agents/skills/impeccable/agents/impeccable_manual_edit_applier.toml,7472,7472,J impeccable_manual_edit_applier design and workflow decisions,optional skill
+.agents/skills/impeccable/agents/impeccable_motion_reviewer.toml,6483,6483,J impeccable_motion_reviewer design and workflow decisions,optional skill
+.agents/skills/impeccable/agents/openai.yaml,236,236,J openai design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/adapt.md,11375,11375,J adapt design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/adapt.native.md,3910,3910,J adapt.native design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/android.md,4203,4203,J android design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/animate.md,8753,8753,J animate design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/audit.md,12607,12607,J audit design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/audit.native.md,9235,9235,J audit.native design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/bolder.md,3566,3566,J bolder design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/clarify.md,4590,4590,J clarify design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/colorize.md,4537,4537,J colorize design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/component-review.md,8017,8017,J component-review design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/craft-floor.md,5765,5765,J craft-floor design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/craft.md,598,598,J craft design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/critique-rubric.md,19961,19961,J critique-rubric design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/critique.md,32787,32787,J critique design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/degraded/asset-producer.md,8677,8677,J asset-producer design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/degraded/documenter.md,3869,3869,J documenter design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/degraded/finish-reviewer.md,16825,16825,J finish-reviewer design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/degraded/manual-edit-applier.md,7685,7685,J manual-edit-applier design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/degraded/motion-reviewer.md,6666,6666,J motion-reviewer design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/delight.md,3716,3716,J delight design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/distill.md,5695,5695,J distill design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/doctor.md,6184,6184,J doctor design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/document.md,28986,28986,J document design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/extract.md,3406,3406,J extract design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/foundations.md,8092,8092,J foundations design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/generate.md,13586,13586,J generate design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/harden.md,10748,10748,J harden design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/hooks.md,18371,18371,J hooks design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/init.md,13872,13872,J init design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/ios.md,3812,3812,J ios design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/layout.md,5161,5161,J layout design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/live-setup.md,8447,8447,J live-setup design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/live.md,42698,42698,J live design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/mode-operate.md,4716,4716,J mode-operate design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/mode-persuade.md,3638,3638,J mode-persuade design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/mode-read.md,4396,4396,J mode-read design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/new-work-comp.md,14549,14549,J new-work-comp design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/new-work-world.md,20126,20126,J new-work-world design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/new-work.md,34911,34911,J new-work design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/onboard.md,7966,7966,J onboard design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/operate.md,4145,4145,J operate design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/optimize.md,7577,7577,J optimize design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/overdrive.md,9261,9261,J overdrive design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/polish.md,6728,6728,J polish design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/quieter.md,5065,5065,J quieter design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/region-map.md,3361,3361,J region-map design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/routing.md,3491,3491,J routing design and workflow decisions; M validation steps; R CLI or schema examples,optional skill; detector and hook routing cover a subset
+.agents/skills/impeccable/reference/shape.md,3547,3547,J shape design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/typeset.md,7035,7035,J typeset design and workflow decisions,optional skill
+.agents/skills/impeccable/reference/visualize.md,14147,14147,J visualize design and workflow decisions,optional skill
+.agents/skills/impeccable/scripts/VERSION,7,7,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/codex-hook,17224,17224,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/codex-hook.cmd,265,265,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/codex-hook.ps1,8206,8206,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/command-metadata.json,8300,8300,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/data/font-index-failures.json,2437,2437,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/data/font-index.json,1100013,1100013,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/engine-checksums.txt,787,787,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/impeccable,15611,15611,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/impeccable.cmd,17615,17615,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/live-browser-dom.js,12283,12283,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/live-browser-ignores.js,10423,10423,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/live-browser-session.js,5838,5838,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/live-browser.js,567114,567114,"R executable, configuration or data",tooling
+.agents/skills/impeccable/scripts/modern-screenshot.umd.js,29290,29290,"R executable, configuration or data",tooling
+.codex/hooks.json,2472,3489,"R executable, configuration or data",tooling
+.codex/hooks/test-codex-hook.sh,23072,23072,"R executable, configuration or data",tooling
+.impeccable/config.json,556,556,"R executable, configuration or data",tooling
+AGENTS.md,470,244,J3 scope; R3 index; J5 approvals; M5 signing; J7 input and spend consent,git commit -S; scripts/policy/check.py (partial)
+README.md,22864,14785,"J1-69 demo and audience; R70-140 architecture; J141-149 users; M150-162 guarantees; R163-197 stack and tree; J198-end setup, provenance and licensing",backend/tests; frontend/src/api/contract.test.ts; Makefile
+SPEC.md,6396,1374,"J5-19 approvals, goals; M19 disabled uploads; M23 read-only; J24-25 usability; R26-30 storage and stack; M31-34 adapter, provenance, hashes; J36-46 brand and principles; M50 keyboard; J54 workflow; R56-62 prototype; J66,68,70 usability; M67,69,71 disclosure and citations; J73-end evidence and open questions",approved revision; test_api_controls.py; test_trace.py; boundaries.test.ts; demo-contract.test.tsx
+backend/LABELS.md,5079,0,R1-44 fields and deterministic mappings; M7-21 length; M45-end isolation,labels.py; test_label_llm.py; test_trace.py
+backend/LLM_COSTS.md,5056,5056,J recorded prices and dates; R model defaults; M usage arithmetic,models.py; test_trace.py
+backend/MEDIA.md,6920,0,R1-56 card construction; M57-77 vision isolation; M78-end rendering,test_media.py; test_vision.py; test_trace.py; MediaInfo
+backend/README.md,37489,16113,R1-17 packages; J18-46 setup; R47-57 outputs; M58-69 counts; R70-132 pipeline and schema; J133-153 invocation; R154-192 stages; J193-221 configuration and costs; R222-259 chat and HTTP; J260-275 deployment; M276-291 provenance; J292-end limitations and media operations,backend/tests; mapletrace_api/app.py; frontend/src/api/types.ts
+backend/TRACE.md,7007,0,"M1-27 cursor semantics; R28-49 event fields; M50-83 timing, provenance and modes; R84-end steps",test_trace.py; replay.test.ts; api/chat.ts
+cases/kestrel/README.md,2915,2915,R generated contents; J fictional provenance,generated artifact
+frontend/.impeccable/config.json,570,570,"R executable, configuration or data",tooling
+frontend/.impeccable/design.json,20567,20567,"R executable, configuration or data",tooling
+frontend/.impeccable/live/config.json,108,108,"R executable, configuration or data",tooling
+frontend/.impeccable/surfaces/src-app-tsx.md,4466,3588,J10-18 design scope; R10 obsolete navigation; M14 product file; J20-end visual direction,scripts/policy/check.py; LandingPage.tsx
+frontend/CHAT.md,6601,0,"R1-9 adapters; M10-29 authority and availability; R30-63 wire fields; M64-72 citations, history and playback; J73-end billing",test_chat.py; test_chat_lifecycle.py; api/chat*.test.ts
+frontend/DESIGN.md,24035,6148,R1-144 token data; J146-167 identity; R168-310 token/component descriptions; M196-219 certainty and origin; J311-317 hierarchy; M318-320 clearance/focus; J321-323 honesty; M324-327 rendering; J328-end provenance,styles/base.css; board-colors.ts; review.css; ask-widget.css; hook tests
+frontend/README.md,4930,1594,R1-18 setup; M20 lock; J22-31 deployment; R33-62 routes and structure; M63 adapter separation; J65-end roadmap,Makefile; routing.test.ts; scripts/policy/check.py; boundaries.test.ts
+frontend/public/fonts/README.md,720,720,J licensing and attribution,Excalifont-LICENSE.txt
+generator/EVALUATION.md,16005,16005,J evaluation priorities; M consistency findings,historical assessment; source excluded
+generator/README.md,5261,5261,J change policy; M reproducibility,make data-verify; source excluded
+scripts/README.md,14109,14109,J deployment choices and recovery; R command flags; M backup and deployment safeguards,scripts/test_*py

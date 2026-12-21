@@ -18,7 +18,7 @@ Corrupt or truncated JSONL lines are skipped when the cache loads, so every inta
 line was lost. In record mode a new entry is written on its own line even when the file's last line was truncated,
 so the append cannot swallow the next response.
 
-Timing and cost (for the run trace, backend/TRACE.md): a recorded entry may carry `latency_ms`, the wall time of the
+Timing and cost (for the run trace): a recorded entry may carry `latency_ms`, the wall time of the
 original call, stored beside the response (never part of the key; older entries without it still load). `call_stats`
 turns a response (or a chat message) into the camelCase numbers the trace and the chat `steps` show. Entries without a
 latency get an estimate, flagged `durationSource: "estimated"`:

@@ -1,8 +1,9 @@
-"""Run trace, replay clock, board provenance and upload modes (backend/TRACE.md)."""
+"""Run trace, replay clock, board provenance and upload modes."""
 
 import importlib
 import json
 import sys
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -75,6 +76,40 @@ def test_trace_after_and_errors(api):
 def test_board_provenance(api):
     client, case_id, _, _ = api
     board = client.get(f"/cases/{case_id}").json()
+    check_board(board)
+
+
+def test_published_demo_contract():
+    with tarfile.open(ROOT / "demo/kestrel.tar.gz") as archive:
+        member = archive.extractfile("./ingest/v1/analysis/v1/board.json")
+        assert member
+        check_board(json.load(member))
+
+
+def check_board(board):
+    sources = {source["id"] for source in board["sources"]}
+    recovery = {g["id"] for g in board["gaps"] if g["gapType"] == "failed_extraction"
+                and g["suggestedEvidence"] == ["file_recovery"]}
+    for section in ("nodes", "edges", "gaps", "insights", "suggestions"):
+        for item in board[section]:
+            assert set(item["citations"]) <= sources, (section, item["id"])
+            if not item["citations"]:
+                # An unreadable file has no parsed record to cite.
+                assert (section == "gaps" and item["id"] in recovery) or (
+                    section == "suggestions" and item["artifact"] == "file_recovery"
+                    and item["gapIds"] and set(item["gapIds"]) <= recovery
+                ), (section, item["id"])
+    for node in board["nodes"]:
+        assert len(node.get("displayLabel", "")) <= 44
+        if media := node.get("media"):
+            assert node["certainty"] == "observed"
+            if vision := media.get("vision"):
+                assert (vision["origin"], vision["certainty"]) == ("llm", "inferred")
+    for edge in board["edges"]:
+        assert isinstance(edge["directed"], bool)
+    for obj in board["nodes"] + board["edges"]:
+        if obj["origin"] in {"agent", "ml", "llm"}:
+            assert obj["certainty"] == "inferred"
     origins = {"record", "rules", "ml", "llm", "agent"}
     for obj in board["nodes"] + board["edges"]:
         assert obj["origin"] in origins and obj["stage"] and isinstance(obj["evidenceIds"], list)

@@ -1,4 +1,6 @@
 :root {
+  --review-width: 400px;
+  --review-clearance: calc(var(--review-width) + 16px);
   font:
     400 14px/1.5 "DM Sans",
     sans-serif;

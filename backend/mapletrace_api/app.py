@@ -1169,7 +1169,7 @@ def _trace_events(path: Path) -> list[dict]:
 
 @app.get("/cases/{case_id}/trace")
 def get_trace(case_id: str, after: str = "0"):
-    """Run trace events with seq > `after` (backend/TRACE.md). Works while the job is still processing."""
+    """Run trace events with seq > `after`. Works while the job is still processing."""
     case_dir = _case_dir(case_id)
     try:
         after_n = int(after)

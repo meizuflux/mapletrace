@@ -1,4 +1,4 @@
-"""Photos and video on the board (backend/MEDIA.md): one observed card per `media` row and rule-backed links.
+"""Photos and video on the board: one observed card per `media` row and rule-backed links.
 
 Everything here is deterministic and cites records: a card cites its file's media_capture record, and a link cites
 the records on both ends. Nothing is written to case.db and nothing here reaches claims, contradictions,
