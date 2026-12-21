@@ -38,8 +38,10 @@
 .canvas-wrap .react-flow__pane:active {
   cursor: grabbing;
 }
-/* Board: floating capsules over the edge-to-edge paper canvas. */
-.board-toolbar {
+/* Board and section pages share the exact same top-row inset, height and flat surface so persistent
+   chrome never shifts or changes padding when switching views. */
+.board-toolbar,
+.workspace-topbar {
   position: absolute;
   z-index: 20;
   top: 14px;
@@ -56,36 +58,18 @@
   box-shadow: none;
   pointer-events: none;
 }
-.board-toolbar > * {
+:is(.board-toolbar, .workspace-topbar) > * {
   pointer-events: auto;
 }
-.board-toolbar .board-title {
+:is(.board-toolbar, .workspace-topbar) .board-title {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  height: 36px;
   padding: 0 14px;
   border: 1px solid var(--chrome-border);
   border-radius: 8px;
-  background: var(--glass-fill), var(--surface);
+  background: var(--surface);
   box-shadow: var(--shadow);
-}
-.workspace-topbar {
-  position: absolute;
-  z-index: 20;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  min-height: 46px;
-  padding: 0 18px;
-  border: 0;
-  border-bottom: 1px solid var(--chrome-border);
-  border-radius: 0;
-  background: var(--glass-fill), var(--surface);
-  box-shadow: none;
 }
 .board-title {
   min-width: 0;
@@ -116,7 +100,7 @@
   gap: 8px;
   border: 1px solid var(--chrome-border);
   border-radius: 8px;
-  min-height: 36px;
+  height: 36px;
   padding: 0 10px;
   color: var(--muted);
   background: var(--surface);
@@ -341,18 +325,14 @@
     height: 100dvh;
     flex-shrink: 0;
   }
-  .board-toolbar {
+  .board-toolbar,
+  .workspace-topbar {
     flex-wrap: wrap;
     gap: 8px;
     top: 10px;
     left: 10px;
     right: 10px;
     padding: 0;
-  }
-  .workspace-topbar {
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 8px 16px;
   }
   .board-title {
     flex: 0 1 auto;
@@ -374,17 +354,12 @@
   }
 }
 @media (max-width: 540px) {
-  .board-toolbar {
+  .board-toolbar,
+  .workspace-topbar {
     left: 10px;
     right: 10px;
     top: 10px;
     padding: 0;
-  }
-  .workspace-topbar {
-    left: 0;
-    right: 0;
-    top: 0;
-    padding: 8px 12px;
   }
   .navigation-toggle {
     top: 68px;

@@ -535,11 +535,11 @@
   align-items: center;
   flex-shrink: 0;
   gap: 2px;
-  min-height: 36px;
+  height: 36px;
   padding: 2px;
   border: 1px solid var(--chrome-border);
   border-radius: 8px;
-  background: var(--glass-fill), var(--surface);
+  background: var(--surface);
   box-shadow: var(--shadow);
 }
 .board-view-switch button {

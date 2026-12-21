@@ -2,7 +2,7 @@
 .analysis-entries {
   display: flex;
   align-items: stretch;
-  min-height: 36px;
+  height: 36px;
   border: 1px solid var(--chrome-border);
   border-radius: 8px;
   overflow: hidden;
