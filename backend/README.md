@@ -67,6 +67,69 @@ All 57 files parse: about 5,600 records, 5,339 of them timestamped. All 56 `MANI
 
 The Kestrel ZIP is exercised by `tests/test_formats.py`, `tests/test_reason.py`, `tests/test_ml.py`, `tests/test_media.py`, `tests/test_vision.py`, and `tests/test_label_llm.py`. Demo install and chat are covered by `tests/test_demo_install.py`, `tests/test_api_controls.py`, and `tests/test_chat.py`. The committed-snapshot smoke test in `tests/test_api_controls.py` installs Kestrel, checks the audit chain and trace, and replays all four recorded answers.
 
+## Pipeline
+
+| Stage | What happens | Code |
+|---|---|---|
+| Intake | Hash the archive. Extract safely: blocks path traversal, links, encrypted members, zip bombs and size limits. Hash every file and make the copies read-only. | `intake.py` |
+| Manifest | If `MANIFEST.csv` or `case_manifest.json` is present: check every hash, attach evidence IDs, learn each file's time basis and owner. | `pipeline.py` |
+| Classify | Identify the format from content, not the extension, and infer the evidence type. Each decision stores a score table and a plain-language reason. | `classify.py` |
+| Extract | One parser per type turns each file into records with locators. Archives and email attachments are re-queued. | `extractors/` |
+| Clean | Drop exact duplicate rows, empty rows and invalid coordinates, counted by reason. Flag the same message exported twice via `duplicate_of`. | `extractors/tabular.py`, `pipeline.py` |
+| Time | Convert to UTC with an uncertainty window and a flag for every assumption: `tz_assumed`, `day_month_ambiguous`, `am_pm_inferred_from_sequence`, ... | `timeparse.py` |
+| Entities | People, phones, emails, devices, samples and accounts. Merges happen only on explicit evidence or unambiguous name forms, and every merge is stored with its rule and confidence. | `entities.py`, `pipeline.py` |
+| Report | Totals, time quality, key entities, manifest check and gaps. | `report.py` |
+
+Every step writes to a hash-chained `audit_log`, so editing any entry breaks the chain and `verify` reports it.
+
+## Supported evidence
+
+| Evidence | Formats | Record types |
+|---|---|---|
+| Messages | CSV/JSON (sender/recipient, or party + direction); WhatsApp-style text exports | `message` |
+| Calls / CDR | CSV/JSON, including cell-site lat/lon | `call` |
+| Location | CSV/JSON lat/lon (incl. E7), GPX, KML, Google semantic location history | `location_fix`, `place_visit`, `movement` |
+| Calendar | iCalendar `.ics` (TZID-aware) | `calendar_event` |
+| Contacts | CSV/JSON | `contact` (+ identity links) |
+| Photos | JPEG, PNG, TIFF, WebP, HEIC* | `media_capture` + `media` (EXIF time and offset, GPS, device, editing software) |
+| Video / audio | MP4, MOV, AVI, MKV, 3GP / WAV, MP3, M4A, FLAC, OGG | `media_capture` + `media` (container time, duration) |
+| Statements | TXT, DOCX, PDF | `statement_claim` per sentence, with narrative times resolved |
+| Interviews | TXT, DOCX, PDF; `Name:` or `Q:`/`A:` turns; line-numbered transcripts | `interview_turn` with speaker role |
+| DNA / lab | STR tables (long or wide), comparison tables, lab report text, FASTA, VCF | `dna_profile`, `dna_comparison`, `lab_finding`, ... |
+| Email | EML, mbox; attachments re-ingested | `email` |
+| Logs | Any CSV/JSON/JSONL with a time column (badge, LPR, RFID, VMS, cabinet, guard tours, workstation, ...) | `event` |
+| Anything else | Any | Hashed and inventoried as `unsupported` |
+
+\* HEIC falls back to the archive timestamp unless a HEIC plugin is installed.
+
+Each record also carries a reliability label:
+- `recorded`: a machine logged it.
+- `asserted`: a person said it.
+- `expert_finding`: a lab concluded it.
+
+## Schema (what the next stages read)
+
+| Table | Purpose |
+|---|---|
+| `case_info` | Source archive hash, case time zone, pipeline version |
+| `evidence_files` | Every file: path, stored copy, SHA-256/MD5, format, inferred type + confidence + reason, parse status, **`external_id`** (manifest evidence ID), manifest row |
+| `inferred_schemas` | For tables: columns, column → role mapping, type scores, rows skipped and why |
+| `records` | `record_type`, `ts_utc` + `ts_start_utc`/`ts_end_utc`, raw time, precision, flags, actor, target, lat/lon, content, attributes, **`locator_json`**, `record_sha256`, reliability, `duplicate_of` |
+| `media` | Capture time and source, GPS, device make/model/serial, dimensions, duration |
+| `entities` / `record_entities` | Identifiers and the role each plays in each record; `canonical_id` after resolution |
+| `entity_links` | Every identity merge, with its rule, confidence and source record |
+| `audit_log` | Hash-chained log of every pipeline action |
+| views `timeline`, `entity_cooccurrence` | Inputs for the timeline UI and the graph builder |
+
+A citation for the reasoning layer is `{evidence_id: evidence_files.external_id, locator: records.locator_json}`.
+
+```sql
+SELECT ts_utc, record_type, reliability, actor, content, original_path, locator_json FROM timeline;
+
+SELECT actor, content, ts_start_utc, ts_end_utc FROM records
+WHERE reliability = 'asserted' AND ts_end_utc >= '2026-10-18T05:00:00Z' AND ts_start_utc <= '2026-10-18T07:00:00Z';
+```
+
 ## Sample case
 
 `python examples/make_sample_case.py` builds a small fictional case, `examples/harbor_street_case.zip`, used by the tests. Kestrel remains the main demo case.
@@ -87,6 +150,33 @@ python -m mapletrace_reason override runs/kestrel <stable_key> dismiss --note "r
 - **`analysis.json`:** every item with full detail.
 - **`graph.json`:** nodes and edges.
 - **`analysis.db`:** an items table and an audit log that continues the ingestion audit chain without a break.
+
+## Stages
+
+| Stage | What it does | Method | Code |
+|---|---|---|---|
+| ML signals (runs first) | Each subject's likely home, work and recurring evening places; days that break a subject's routine; automated/spam vs human messages; name forms that are probably the same person. Each is a cited lead (`ML-xx`) with its model and parameters. Signals are their own kind and are not fed to later stages, so they never change findings, explanations or gaps; they go to the board (`signals`) and to the agent (`list_ml_signals`) | **DBSCAN** (haversine) on location points, **IsolationForest** on daily movement profiles, **TF-IDF + logistic regression** weakly labelled from rules, record linkage with surname blocking + **character TF-IDF agglomerative clustering**. Fixed seeds; no answer key | `ml.py` |
+| Connections | Credential → person (from records that list both), account handles → person ("AURION\\rhalvorsen" → Richard Halvorsen), uncertain identity links from ingestion | rules, labelled observed/inferred | `analytics.py` |
+| Findings | Repeated co-location; unusual events per log; one person in two places at once; notable communication (deleted messages, saved aliases, late-night contact); unidentified heavy-contact numbers | space-time join, **IsolationForest per log** with feature explanations, strict concurrency rules, pair statistics | `analytics.py` |
+| Key events | Groups the strongest findings into episodes. The key moment is where an anomaly and a presence conflict coincide, weighted by how many independent systems recorded them | clustering in time | `analytics.py` |
+| Source independence | Recognises the same information repeated: double exports, the same text in several files, reports repeating statements. Corroboration counts independent origins (custodian/system), not records | difflib, shingles | `sources.py` |
+| Timeline | One ordered timeline with every uncertain time explained in plain language, silences in logs that normally report often, and people with no recorded whereabouts around a key event | | `timeline.py` |
+| Claims | Whereabouts, "never been there", "haven't talked to X in weeks" → structured claims with time windows (from the sentence, the incident date in the header, or the key event, always stated as an assumption) | rules (+ LLM structured output with `--llm`) | `claims.py`, `llm.py` |
+| Contradictions | Statement vs records, and record vs record. Each lists conflicting and consistent records, several possible reasons (approximate memory, shared credential, clock or time-zone error, phone away from its owner, untruth as one option) and the evidence that would resolve it | | `contradictions.py` |
+| Competing explanations | For each key event: present / someone else used the credential / an associate took part / system error. Each is scored from supporting and contradicting records, weighted by directness and capped by independent origins. Returns "insufficient evidence to choose" rather than forcing a verdict, and names the evidence that would tell the explanations apart | | `hypotheses.py` |
+| Gaps | Directed questions the data can't answer (who was physically there, where was X, who uses this number, is this account accurate, which explanation fits, what does this unreadable file contain). Each has a type: **missing**, **failed extraction**, **conflicting** or **uncertain** | | `gaps.py` |
+| Next steps | Ranks evidence to obtain by gaps closed, how well it separates explanations, urgency (retention windows), whether it adds an independent kind of source, and speed. Each comes with a concrete request (person, time, place) and the reasons for its rank | | `recommend.py` |
+| Insights | Observations (cited) kept apart from inference, unknowns, counter-evidence, assumptions and limitations. Confidence is a label (low/medium/high) set by independent sources, and never stated as certainty | | `insights.py` |
+| Verification | Every citation must resolve to a record in an evidence file whose SHA-256 still matches. Uncited items are dropped and logged. Accusatory wording is softened, and protected attributes are stripped | | `verify.py` |
+| Overrides and versions | Investigator corrections in `overrides.jsonl` are applied on every run and never deleted (the machine result is kept alongside). With `--previous`, gaps are marked resolved, partially resolved or reopened, and every change is listed with its reason | | `history.py` |
+
+On Kestrel (about 4 seconds, no LLM), the analysis finds:
+- **Key event:** Saturday 22:51 at the briefing-room cabinet.
+- **Leading explanation:** someone else used Richard Halvorsen's credential while his workstation was active (`AURION\rhalvorsen`, linked by account handle).
+- **Plausible explanation:** an associate using +1-408-555-0147, a number with 116 contacts and repeated co-location but no name in the evidence.
+- **Verdict:** insufficient evidence to choose between them.
+- **Contradiction:** Halvorsen's "at home, a quiet night" against his phone's location history.
+- **Top next steps:** CCTV of the cabinet area, DNA and fingerprints, carrier location records, a phone extraction, and analysing the four videos already in the case.
 
 ## LLM layer (`--llm`)
 
@@ -129,11 +219,43 @@ Model calls cost money, so responses are recorded per uploaded archive in `backe
 - **Rebuilding:** `make backend-llm-record` makes one billed run that records responses for the Kestrel ZIP. `make backend-demo-snapshot` rebuilds the snapshot by replaying the cache, and refuses if any response is missing. Both go through the same code path as `POST /upload`, so their requests match later uploads of the same archive.
 - **When to re-record:** changing prompts, tools, model settings or anything in the analysis that the model sees changes the request hashes, so record again and rebuild the snapshot. The names, docstrings (whitespace included) and outputs of the tools in `llm.read_tools` are part of the request, and chat uses the same tools, so editing them invalidates both caches.
 
+### Case chat
+
+`mapletrace_reason/chat.py` answers an investigator's questions about the latest analysis of a case; `mapletrace_api/chat.py` serves it. [`frontend/CHAT.md`](../frontend/CHAT.md) is the HTTP contract and describes citations, threads, suggested questions and errors; this section covers the implementation.
+- **Model and tools:** `claude-sonnet-5-5` by default (`MAPLETRACE_CHAT_MODEL`, falling back to the investigator's model, see [Choosing models](#choosing-models); medium reasoning effort) with the investigator's read-only tools (`llm.read_tools`), plus `list_items` and `get_item` over the finished analysis. It ends with `submit_answer`; at most 10 model calls per answer.
+- **Citations:** come from `case.cite()`; `source_id` is set only when the citation is in the board's `sources`.
+- **Cost control:** responses are cached in `backend/llm_cache/chat-<archive sha256>.jsonl`, keyed by the full request, so the same question in the same thread state replays for free. With the chat model's API key (and `MAPLETRACE_ALLOW_LIVE` enabled) the cache records; without a key only recorded answers are served and a miss returns `503 needs_api_key`, while `MAPLETRACE_ALLOW_LIVE=0` returns `403 replay_only` before anything is sent. Prompts hold no case name, time or random ID.
+- **Recording:** `make backend-chat-record` installs the demo snapshot in a temporary folder and records the answers to its suggested questions (billed). `python -m mapletrace_api.chat suggestions` lists them and whether each replays, without calling the API.
+- **Audit:** chat reads the finished analysis and is not written to the case's audit log.
+
 ## API (`mapletrace_api`)
 
 ```sh
 uvicorn mapletrace_api.app:app --port 8000      # CORS allows localhost:5173 and 127.0.0.1:5173 (MAPLETRACE_CORS to change)
 ```
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/upload` (multipart `file`, optional `case_name`, `timezone`, `llm`, `analysis_mode=replay\|live`) | New case → `{jobId, caseId}`. Ingestion and analysis run in the background (100 MB limit) |
+| GET | `/status/{jobId}` | `{status: processing \| ready \| failed, progress, stage, message, caseId}` |
+| GET | `/case` | Latest ready case as `CaseData` (drop-in for the frontend's `getCase()`) |
+| GET | `/cases`, `/cases/{caseId}` | List cases; one case as `CaseData` |
+| GET | `/cases/{caseId}/{section}` | `graph` returns `{nodes, edges}`. Sections also available individually are `nodes`, `edges`, `gaps`, `insights`, `suggestions`, `contradictions`, `explanations`, `timeline`, `audit`, `changes`, `sources`, `uncertainTimes`, `missingPeriods`, `sourceGroups`, and `signals` |
+| GET | `/cases/{caseId}/source?id=EV-071:seq=40162` | One cited record in full (source inspector) |
+| GET | `/cases/{caseId}/evidence/{evidenceId}` | The original evidence file (read-only copy), as an attachment. `?inline=true` renders images, video, audio and PDF in place; other formats stay attachments (`nosniff`, sandboxed) |
+| GET | `/cases/{caseId}/evidence/{evidenceId}/view?locator=&offset=&limit=` | The stored copy in a viewable form, with a citation resolved to a position. `locator` is the label after `EV-xxx:` in a source ID (`event_id=BDG-000615`, `row=71`, `line=14`). Returns file metadata (`sha256`, `bytes`, `format`, `evidenceType`, `parseStatus`, `manifestMatch`, `recordCount`), `kind` (`table` \| `text` \| `json` \| `document` \| `image` \| `video` \| `audio` \| `pdf` \| `binary`), `mediaType`, `notes`, and one window: `table: {columns, total, offset, limit, items: [{row, line, cells}]}` (row numbers as ingestion counts them: header row 1) or `lines: {unit: line \| paragraph, total, offset, limit, items: [{n, text, label?, truncated?}]}`. `target: {locator, resolved, recordIds, sharedRecordIds, locators, ranges: [{start, end, colStart?, colEnd?}], sharedRanges, page, whole, note?}` gives 0-based item ranges taken from each record's `locator_json`; without `offset` the window opens around the first range. When records share a label, the board source excerpt picks the cited one and the rest are `sharedRanges`. `limit` 1–5000 (default 1000); lines are capped at 4,000 characters. JSON is pretty-printed (`pretty: true`), so its line numbers refer to the rendering |
+| GET | `/cases/{caseId}/files` | Evidence inventory from the latest ingestion: `[{evidenceId, fileId, path, filename, sha256, bytes, format, sniffedFormat, evidenceType, parseStatus, recordCount, manifestMatch (bool or null when the manifest lists no hash), origin, title}]` |
+| GET | `/cases/{caseId}/records?evidenceId=&recordType=&limit=&offset=` | Normalized ingestion records, read-only: `{total, limit, offset, types: {recordType: count}, items: [{id, recordType, fields, citations: [{evidenceId, locator, sourceId?}]}]}`. `fields` holds flat scalars (`ts_utc`, `ts_start_utc`/`ts_end_utc`, `ts_raw`, `ts_precision`, `ts_flags`, `actor`, `target`, `lat`, `lon`, `content`, `reliability`, `duplicate_of`, then scalar attributes; protected attributes are never returned). `sourceId` is present only when the record is cited on the board. `types` counts record types within the file filter (ignoring `recordType`). `limit` 1–500 (default 100) |
+| GET | `/cases/{caseId}/audit-chain` | `{verified, head, checks: [{source, ok, message}], entries: [{seq, time, stage, action, fileId, detail, hash, prevHash, source: ingest \| analysis}]}`. `verified` re-runs `mapletrace_ingest verify` (database hash, chain, evidence hashes), checks the analysis chain continues from the ingestion head, and checks the board/analysis outputs against their logged hashes. A corrupt or schema-less SQLite file is a failed check (`verified: false`), not a 500 |
+| POST | `/cases/{caseId}/evidence` | Add a ZIP of new evidence. Re-ingests everything as a new version and reports what changed |
+| POST | `/demo` | Install the committed Kestrel snapshot and return `{caseId}` (`404 no_demo_snapshot` if it is missing). Reused until the snapshot changes; a stale install is replaced, keeping its `overrides.jsonl` (then `jobId` names the re-analysis that re-applies them) |
+| GET | `/health` | Docker readiness check. `ok` requires a writable data directory and a readable demo snapshot. `llmLive` is true when the investigator provider's key and server policy allow live analysis. `models` includes each role's model and key availability |
+| GET | `/cases/{caseId}/trace?after=N` | Events from the active ingestion job or latest published version. Returns `{status, timing, events, next}` and a public `message` when the run failed. See [`TRACE.md`](TRACE.md) |
+| GET | `/chat/status?case_id=` | Case chat availability, mode (`live` with a key and `MAPLETRACE_ALLOW_LIVE` enabled, `replay` otherwise) and suggested questions with a `recorded` flag. See [`frontend/CHAT.md`](../frontend/CHAT.md) |
+| POST | `/cases/{caseId}/chat` (`{message, thread_id?}`) | Cited answer `{thread_id, message: {role, content, evidence_status, citations, summary, observations, inference, unknowns}, suggested, replayed, model_calls, steps}`. `steps` records the tool activity shown in the chat UI. `503 needs_api_key` when the answer is not recorded and no key is set; `403 replay_only` when the server disables live model work (`MAPLETRACE_ALLOW_LIVE=0`). See [`frontend/CHAT.md`](../frontend/CHAT.md) |
+| GET / POST | `/cases/{caseId}/overrides` | Read or record investigator corrections (`dismiss`, `confirm`, `set_status`, `set_label`, `note`, `reject_link`) |
+
+Errors are always `{"error": {"code", "message"}}`, including framework 404s (`not_found`), request validation (`validation_error`, 422) and unexpected faults (`internal`, 500; the detail is logged server-side and never returned). Uploads are capped at `MAPLETRACE_MAX_UPLOAD_MB` (default 100). LLM models are set per role; see [Choosing models](#choosing-models). Case data lives under `$MAPLETRACE_DATA/cases/<caseId>/` (default `backend/data/`): uploads, numbered ingestion and analysis versions, and `overrides.jsonl`.
 
 When several records share a locator label, `viewer.py` uses `split_by_excerpt` to identify the cited record on the `/view` route and exposes other matching ranges separately. The frozen Kestrel snapshot keeps its original analysis record IDs.
 
@@ -151,12 +273,43 @@ When several records share a locator label, `viewer.py` uses `split_by_excerpt` 
 
 With `MAPLETRACE_ALLOW_UPLOADS=0`, existing cases stay readable: the allow flags bound new data, writes and model cost, not read access. Keep only fictional data on a public instance.
 
+### Board fields
+
+`board.json` is the frontend's `CaseData` plus these fields. The frontend types most of them; it does not yet use `timeline`, `changes` or `overrides`.
+- **`nodes[].certainty` / `edges[].certainty`** (`observed` | `inferred`), plus `edges[].basis`.
+- **`nodes[].citations`** are never empty: entity and place nodes cite the records behind their threads (or, failing that, records that name them), up to 12.
+- **`edges[].directed`:** `true` for person → statement "stated", statement → event "conflicts with", event → place "occurred at" and person → event "recorded at"; `false` for communication, co-location and identity. `source` → `target` follows the direction.
+- **`gaps[].nodeIds`:** board nodes the gap concerns (its affected hypotheses, findings, contradictions and missing periods resolved to episode, person, statement and record nodes, plus event/statement nodes citing the gap's records). **`nodes[].gapId`** is the highest-scoring gap that concerns the node.
+- **`timezone`:** the case's IANA time zone (`case_info.assumed_timezone`), or `UTC`.
+- **`gaps[]`:** `gapType`, `status`, `direction`, `missing`, `whyItMatters`, `answer`, `previousStatus`, `key`.
+- **`insights[]`:** `certainty`, `confidence`, `observations[]` (each cited), `inference`, `unknowns`, `counterevidence`, `assumptions`, `limitations`, and `explanations` for verdict insights.
+- **`suggestions[]`:** `gapIds`, `artifact`, `score`.
+- **Top-level:** `contradictions`, `explanations`, `timeline`, `uncertainTimes`, `missingPeriods`, `sourceGroups`, `changes`, `overrides`, `signals` (ML leads: `type`, `method`, `score`, `certainty`, `citations`).
+- **Provenance:** every node and edge has `origin` (`record` \| `rules` \| `ml` \| `llm` \| `agent`), `stage` and `evidenceIds`; `insights[]` and `signals[]` carry `origin`. ML signals (except identity clusters, which are threads between people) and agent insights are inferred nodes (`sig-<key>`, `ins-<key>`, with `itemId`) joined by `inference` edges to the nodes they share citations with.
+- **`key`:** every item has a stable key, which is what overrides target.
+- **Readable titles:** nodes may carry `displayLabel` (at most 44 characters), `displaySummary` and `labelOrigin` (`rules` \| `llm`); `sources[]` carry `fileLabel` (the MANIFEST.csv title). Presentation only; `label` and `summary` are unchanged. See [LABELS.md](LABELS.md).
+
 ## Not done yet
-- **Content analysis:** OCR and speech-to-text. See [Media and labels](#media-and-labels) for the available vision annotations.
+- **Content analysis:** OCR and speech-to-text. See [Photos and video](#photos-and-video) for the available vision annotations.
 - **Cleaning rules from the plan:** reader clock drift correction, plate edit distance, message noise classifier, RFID single misses.
 - **Scorer:** an evaluation against the locally generated answer key (`make data-truth`).
 - **Not parsed yet:** XLSX, phone backup SQLite databases, disk images. They're hashed and listed as `unsupported`.
 
-## Media and labels
+## Photos and video
 
-Use ffmpeg for video frames. PyAV changes the replay cache keys. The billed targets `make backend-vision-record`, `make backend-label-record` and `make backend-chat-record` record descriptions, card labels and suggested answers respectively.
+Every `media` row becomes an observed board card with rule-backed links (`mapletrace_reason/media.py`, stage
+`media_links`); see [MEDIA.md](MEDIA.md). With `--llm`, `mapletrace_reason/vision.py` adds neutral image descriptions
+to those cards from the separate cache `llm_cache/vision-<archive sha256>.jsonl` (replay-only without a key; frame
+extraction needs an `ffmpeg` binary and only runs when recording; never install PyAV, which changes deepagents' `read_file` tool description and so the investigator cache key). Descriptions never reach claims, gaps, insights or the
+investigator. `make backend-vision-record` (billed) records only that cache and rebuilds the snapshot.
+Links come from cited rules only: the VMS export index, EXIF capture device and GPS, the MANIFEST.csv custodian and
+title, and the facility directory (camera room, and events on the camera's floor during a clip).
+
+## Readable titles
+
+`mapletrace_reason/labels.py` gives cards a short `displayLabel` and, for raw `key=value` records, a plain
+`displaySummary`, from the facility directory, MANIFEST.csv titles, saved contact names and explicit entity links;
+sources get a `fileLabel`. With an LLM config, `mapletrace_reason/label_llm.py` replays optional model-written titles
+(`claude-haiku-5-5`) for cards the rules leave unreadable from `llm_cache/labels-<archive sha256>.jsonl`, skipping
+silently when there is none; they are display-only (`labelOrigin: "llm"`) and never reach any finding or model input.
+`make backend-label-record` (billed) records them and rebuilds the snapshot. See [LABELS.md](LABELS.md).

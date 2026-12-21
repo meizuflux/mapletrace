@@ -285,7 +285,7 @@
    never stacks underneath the dock. */
 @media (min-width: 901px) {
   .workspace:has(> .review-dock.is-open) .canvas-wrap {
-    --dock-offset: var(--review-clearance);
+    --dock-offset: 416px;
   }
 }
 @media (max-width: 1100px) {

@@ -1,4 +1,4 @@
-"""Media cards and rule-backed links on the board."""
+"""Media cards and rule-backed links on the board (backend/MEDIA.md)."""
 
 import json
 import sys

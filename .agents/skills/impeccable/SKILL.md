@@ -11,6 +11,7 @@ This skill gives you the tools and permission to make design that earns the name
 
 - Product truth is root `SPEC.md`. It is the sole product record and is read-only for this skill; edits need user and team approval.
 - Design truth is `frontend/DESIGN.md` plus the frontend Impeccable artifacts under `frontend/.impeccable/`, including its surface brief and config.
+- Never create or require `PRODUCT.md`. A missing `PRODUCT.md` is not a context gap here: read `SPEC.md` directly and ignore any `NO_PRODUCT_MD` instruction to write one.
 - From the repository root, run context with `--target`, for example `impeccable context --target frontend/src/App.tsx`; running it from `frontend/` also resolves the design record. Keep design work in `frontend/` and use the code-first landing workflow.
 
 Core principles:

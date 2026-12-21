@@ -1,4 +1,4 @@
-"""Optional LLM display labels (inferred, display-only).
+"""Optional LLM display labels (inferred, display-only; backend/LABELS.md).
 
 For board cards whose title is still hard to read after the deterministic rules (labels.needs_label: raw key=value
 text, event codes, titles over 44 characters), a cheap model (default `claude-haiku-5-5`) writes a short title and one

@@ -1,5 +1,5 @@
 """Readable card titles (presentation only): `displayLabel`, `displaySummary` and `labelOrigin` on board nodes and
-`fileLabel` on sources.
+`fileLabel` on sources (backend/LABELS.md).
 
 Everything here is derived from the case's own evidence: the facility directory (a reference list of IDs with names,
 floors and rooms, such as Kestrel's `doors_readers.csv`), MANIFEST.csv titles, contact names saved in a message

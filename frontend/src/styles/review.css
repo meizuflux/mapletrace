@@ -4,7 +4,7 @@
   top: var(--topbar-clearance-y, 68px);
   right: 16px;
   bottom: 16px;
-  width: min(var(--review-width), calc(100% - 32px));
+  width: min(400px, calc(100% - 32px));
   display: flex;
   flex-direction: column;
   overflow: hidden;

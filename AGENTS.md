@@ -1,2 +1,7 @@
-Get user and team approval before editing SPEC.md. If no team channel is authorized, ask the user to obtain team approval.
-Sign commits. Keep generator source and the scoring key out of model inputs. Get approval before recording model output.
+# MapleTrace agent instructions
+
+Make a focused change that follows the task request. Use the [documentation index](README.md#docs) when you need project context.
+
+Get approval from the user and team before editing [SPEC.md](SPEC.md). Ask the user to obtain team approval when no team channel is authorized. Use signed commits.
+
+Keep the generator source and scoring key out of model inputs. Obtain approval before recording model output, which incurs provider charges.

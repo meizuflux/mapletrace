@@ -1,4 +1,4 @@
-"""Run trace: presentation telemetry written as `ingest/vN/trace.jsonl` while a case is processed.
+"""Run trace: presentation telemetry written as `ingest/vN/trace.jsonl` while a case is processed (backend/TRACE.md).
 
 One JSON event per line, appended and flushed as things happen, so the API can serve it while the job runs. The trace
 is telemetry only. It never feeds the analysis, does not replace the hash-chained audit log and never touches evidence.

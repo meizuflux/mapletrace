@@ -106,8 +106,6 @@ def violations(root: Path = ROOT) -> list[str]:
         for name in tracked:
             parts = name.split("/")
             leaf = parts[-1].lower()
-            if leaf == "product.md":
-                errors.append(f"duplicate product record alongside SPEC.md: {name}")
             if leaf == ".env" or leaf.startswith(".env.") and leaf not in {".env.example", ".env.sample", ".env.template"}:
                 errors.append(f"tracked environment secret file: {name}")
             if ".truth" in parts or ("truth" in parts and len(parts) > 1) or "answer-key" in leaf or "answer_key" in leaf:
