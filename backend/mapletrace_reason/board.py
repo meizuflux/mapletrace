@@ -8,7 +8,6 @@ to these fields.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterable
 
 from . import labels as labels_mod, media as media_mod

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { FailedRun } from "./FailedRun";
 import { ReplayHud } from "./ReplayHud";
 import { summarize } from "./trace";
-import { traceStillRunning, type ReplayState } from "./useReplay";
+import { type ReplayState } from "./useReplay";
 
 const failedReplay: ReplayState = {
   mode: "replay",
@@ -11,32 +11,22 @@ const failedReplay: ReplayState = {
   filtering: true,
   timing: "recorded",
   status: "failed",
-  events: [],
   shown: [],
   progress: summarize([]),
   clockMs: 0,
   endMs: 0,
-  wallMs: 0,
   playing: false,
   speed: 1,
   finished: false,
   failed: true,
   failureMessage: "RuntimeError: ingest_zip: unknown archive",
-  completedWatching: false,
   pace: undefined,
   setSpeed: () => {},
   togglePlaying: () => {},
   skipToEnd: () => {},
-  restart: () => {},
 };
 
 describe("failed run", () => {
-  it("treats a failed trace as terminal and stops polling", () => {
-    expect(traceStillRunning("failed")).toBe(false);
-    expect(traceStillRunning("ready")).toBe(false);
-    expect(traceStillRunning("processing")).toBe(true);
-  });
-
   it("renders the server's failure message with recovery actions", () => {
     const html = renderToStaticMarkup(
       <FailedRun

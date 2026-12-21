@@ -69,9 +69,6 @@
     opacity 0.16s ease-out,
     transform 0.16s ease-out;
 }
-.ask-chips[hidden] {
-  display: none;
-}
 .ask-widget:hover .ask-chips,
 .ask-widget:focus-within .ask-chips,
 .ask-chips[data-open="true"] {
@@ -99,7 +96,6 @@
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-  cursor: pointer;
 }
 .ask-chip:hover,
 .ask-chip:focus-visible {
@@ -142,7 +138,6 @@
 }
 .ask-note {
   margin: -4px 4px 0;
-  color: var(--text-muted);
   font-size: 11px;
   line-height: 1.4;
   text-align: center;
@@ -157,7 +152,6 @@
   border-radius: 6px;
   background: var(--surface);
   color: var(--brand-text);
-  cursor: pointer;
 }
 .ask-recorded-toggle:focus-visible {
   outline: 2px solid var(--focus-ring, #8ed5ff);
@@ -168,11 +162,9 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 0;
   border-radius: 6px;
   background: var(--brand-text);
   color: #0b1118;
-  cursor: pointer;
 }
 .ask-send:disabled {
   opacity: 0.35;
@@ -185,7 +177,6 @@
 @media (prefers-reduced-motion: reduce) {
   .ask-widget,
   .ask-widget .ask-chips li {
-    transition: none;
     transform: none;
   }
 }

@@ -91,7 +91,6 @@ export interface TraceProgress {
   records: number;
   recordTypes: Record<string, number>;
   entities: number;
-  links: number;
   mlSignals: number;
   llmCalls: number;
   toolCalls: number;
@@ -108,8 +107,6 @@ export interface TraceProgress {
   /** `run_finished` has been reached on the clock. */
   finished: boolean;
   failed: boolean;
-  /** Model reported by `run_started`, if any. */
-  model: string | null;
 }
 
 export function emptyProgress(): TraceProgress {
@@ -119,7 +116,6 @@ export function emptyProgress(): TraceProgress {
     records: 0,
     recordTypes: {},
     entities: 0,
-    links: 0,
     mlSignals: 0,
     llmCalls: 0,
     toolCalls: 0,
@@ -137,7 +133,6 @@ export function emptyProgress(): TraceProgress {
     signalIds: new Set(),
     finished: false,
     failed: false,
-    model: null,
   };
 }
 
@@ -148,9 +143,6 @@ export function summarize(events: readonly TraceEvent[]): TraceProgress {
     const phase = p.phases[e.phase];
     if (phase && phase.status === "pending") phase.status = "running";
     switch (e.type) {
-      case "run_started":
-        p.model = str(e.model) || null;
-        break;
       case "phase_finished":
         if (phase) {
           phase.status = "done";
@@ -172,7 +164,6 @@ export function summarize(events: readonly TraceEvent[]): TraceProgress {
       }
       case "entities_linked":
         p.entities = num(e.entities);
-        p.links = num(e.links);
         break;
       case "stage_finished":
         p.stagesFinished.add(str(e.stage));
@@ -418,11 +409,4 @@ export function paceAtWall(s: Schedule, wallMs: number): Pace | undefined {
   if (wallMs >= s.totalMs) return undefined;
   const i = countShownBy(s.wall, wallMs);
   return i < s.pace.length ? s.pace[i] : s.tailPace;
-}
-
-/** A playback speed for display: "23×", "1.5×", "0.12×". */
-export function formatSpeed(speed: number): string {
-  if (speed >= 10) return `${Math.round(speed)}×`;
-  if (speed >= 1) return `${Number(speed.toFixed(1))}×`;
-  return `${Number(speed.toPrecision(2))}×`;
 }

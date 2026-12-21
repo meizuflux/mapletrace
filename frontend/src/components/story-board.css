@@ -12,7 +12,6 @@
   left: 0;
   width: 100%;
   height: 100%;
-  box-sizing: border-box;
   padding: 12px 13px 8px;
   color: #383c31;
   isolation: isolate;
@@ -74,11 +73,8 @@
   gap: 4px;
   width: 100%;
   padding: 0;
-  border: 0;
   background: transparent;
-  color: inherit;
   text-align: left;
-  cursor: pointer;
   border-radius: 3px;
 }
 .story-card-toggle:focus-visible {
@@ -347,7 +343,6 @@
   font:
     600 12px/1 "DM Sans",
     sans-serif;
-  cursor: pointer;
   transition:
     background-color 0.16s,
     border-color 0.16s;
@@ -391,11 +386,9 @@
   position: absolute;
   inset: 0;
   padding: 0;
-  border: 0;
   background: transparent;
   color: #383c31;
   text-align: left;
-  cursor: pointer;
 }
 .story-group-sheet,
 .story-group-face {
@@ -551,14 +544,12 @@
   gap: 6px;
   min-height: 30px;
   padding: 0 10px;
-  border: 0;
   border-radius: 4px;
   background: transparent;
   color: var(--muted);
   font:
     550 12px/1 "DM Sans",
     sans-serif;
-  cursor: pointer;
   transition:
     color 0.16s,
     background-color 0.16s;
@@ -577,7 +568,6 @@
     400 11px/1 "IBM Plex Mono",
     monospace;
   font-variant-numeric: tabular-nums;
-  color: inherit;
   opacity: 0.8;
 }
 
@@ -591,13 +581,10 @@
 }
 .search-feedback-action {
   padding: 0;
-  border: 0;
   background: none;
   color: var(--brand-text);
-  font: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 @media (min-width: 901px) and (max-width: 1200px) {
@@ -626,19 +613,5 @@
      and let it scroll internally rather than running under the toolbar. */
     max-width: calc(100% - 24px);
     overflow-x: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .story-card,
-  .story-group-sheet,
-  .story-group-face,
-  .board-view-switch {
-    transition: none;
-  }
-  .story-card-body,
-  .story-node.is-arriving .story-card,
-  .story-node.is-arriving .story-group {
-    animation: none;
   }
 }

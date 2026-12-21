@@ -15,11 +15,6 @@
   position: relative;
 }
 
-.landing-viewport ::selection {
-  background: var(--brand-400);
-  color: var(--brand-ink);
-}
-
 /* ── Top navigation ─────────────────────────────────────────────── */
 .landing-nav {
   position: sticky;
@@ -104,7 +99,6 @@
 }
 
 .landing-demo-alert p {
-  margin: 0;
   color: #f1c7bb;
   font-size: 13px;
   line-height: 1.5;
@@ -151,7 +145,6 @@
   font-size: clamp(15px, 1.2vw, 17px);
   line-height: 1.6;
   color: var(--muted);
-  margin: 0;
   max-width: 62ch;
   text-wrap: pretty;
 }
@@ -299,10 +292,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.micro-card.statement {
-  --ink: #4d5157;
 }
 
 .micro-card.event {
@@ -461,7 +450,6 @@
 
 .pipeline-step-title {
   grid-area: title;
-  margin: 0;
   font-size: 17px;
   font-weight: 550;
   line-height: 1.35;
@@ -471,7 +459,6 @@
 
 .pipeline-step-body {
   grid-area: body;
-  margin: 0;
   font-size: 15px;
   line-height: 1.6;
   color: var(--muted);
@@ -512,7 +499,6 @@
 }
 
 .kestrel-premise {
-  margin: 0;
   max-width: 62ch;
   font-size: 15px;
   line-height: 1.65;
@@ -562,7 +548,6 @@
 }
 
 .kestrel-note p {
-  margin: 0;
   max-width: 48ch;
 }
 
@@ -750,4 +735,3 @@
     flex: 1 1 200px;
   }
 }
-

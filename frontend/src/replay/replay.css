@@ -32,7 +32,6 @@
   margin: 0 0 4px;
   font-size: 14px;
   font-weight: 600;
-  font-family: inherit;
 }
 .replay-badge {
   display: inline-block;
@@ -47,7 +46,6 @@
   color: var(--amber);
 }
 .replay-clock {
-  margin: 0;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
@@ -167,7 +165,6 @@
   font-variant-numeric: tabular-nums;
 }
 .replay-types {
-  margin: 0;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.4;
@@ -222,7 +219,6 @@
   color: #f1b2a1;
 }
 .replay-failure p {
-  margin: 0;
   color: var(--text);
 }
 .replay-failure a {
@@ -284,12 +280,6 @@
 .replay-growing .react-flow__edge {
   animation: replay-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--reveal-delay, 0ms);
-}
-@media (prefers-reduced-motion: reduce) {
-  .replay-growing .react-flow__node,
-  .replay-growing .react-flow__edge {
-    animation: none;
-  }
 }
 
 .replay-feed-count {

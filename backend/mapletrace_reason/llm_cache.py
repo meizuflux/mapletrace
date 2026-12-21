@@ -195,9 +195,6 @@ class ReplayCache(BaseCache):
             if row.get("latency_ms") is not None:
                 self._latency[key] = row["latency_ms"]
 
-    def __len__(self) -> int:
-        return len(self._entries)
-
     def lookup(self, prompt: str, llm_string: str, tag: str | None = None) -> Optional[Sequence]:
         key = request_key(prompt, llm_string)
         with self._lock:

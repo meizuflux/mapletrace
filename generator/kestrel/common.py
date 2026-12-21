@@ -142,8 +142,7 @@ class Registry:
 MARK = re.compile(r"\s*\{\{([A-Z0-9_]+)\}\}")
 
 
-def render_marked_text(text: str, evidence_id: str, reg: Registry, numbered: bool = False,
-                       relevance_by_tag: dict | None = None) -> str:
+def render_marked_text(text: str, evidence_id: str, reg: Registry, numbered: bool = False) -> str:
     """Strip {{TAG}} markers from a document and register each as `line=N` in the final file.
 
     With numbered=True every non-blank line gets a [NNNN] prefix (interview transcripts).
