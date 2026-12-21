@@ -24,7 +24,7 @@
   57 files · 5,630 records · 14 kinds of evidence · No API key required
 </p>
 
-[![The Kestrel evidence board compares an interview statement with 33 cited records and lists possible explanations.](.github/assets/evidence-board-key-finding.png)](https://mapletrace.work)
+[![Kestrel story view with the Key finding panel showing Richard Halvorsen’s statement, a location record and a badge event.](.github/assets/evidence-board-key-finding.png)](https://mapletrace.work)
 
 ## Why MapleTrace?
 
