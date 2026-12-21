@@ -74,11 +74,7 @@ export function CaseTitle({
           <span>MapleTrace</span>
         </a>
         <h1>{title}</h1>
-        {section && (
-          <span key={section} className="case-section-label">
-            {section}
-          </span>
-        )}
+        {section && <span className="case-section-label">{section}</span>}
       </div>
     </div>
   );

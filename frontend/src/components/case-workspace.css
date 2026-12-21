@@ -140,27 +140,9 @@
   min-width: 0;
   height: 100%;
 }
-@keyframes workspace-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-@keyframes section-label-in {
-  from {
-    opacity: 0;
-    transform: translateX(-3px);
-  }
-}
 .case-board-panel {
   height: 100%;
   min-height: 0;
-}
-/* Animate the board canvas rather than the panel wrapper so the persistent top row stays completely still
-   and updateClearance never measures a transformed .board-toolbar. */
-.case-board-panel:not([hidden]) .canvas-wrap,
-.case-board-panel:not([hidden]) .review-dock {
-  animation: workspace-panel-in 50ms ease-out;
 }
 .case-board-panel .workspace {
   height: 100%;
@@ -186,17 +168,6 @@
     left 0.15s ease,
     right 0.15s ease,
     top 0.15s ease;
-}
-.case-content-panel:not([hidden]) {
-  animation: workspace-panel-in 50ms ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-  .case-board-panel:not([hidden]) .canvas-wrap,
-  .case-board-panel:not([hidden]) .review-dock,
-  .case-content-panel:not([hidden]),
-  .case-section-label {
-    animation: none;
-  }
 }
 .case-panels > .section-inspector {
   top: var(--topbar-clearance-y, 68px);
@@ -299,7 +270,6 @@
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  animation: section-label-in 50ms ease-out;
 }
 
 /* The run panel opens directly above the bottom-right pill, clear of the minimap and left toolbar. */
