@@ -65,7 +65,6 @@ import {
 } from "./board-colors";
 import { BoardLegend } from "./BoardLegend";
 import { FirstRunHint } from "./FirstRunHint";
-import { formatCaseSubtitle } from "./presentation";
 import {
   getFocusFitOptions,
   getFocusPadding,
@@ -1057,10 +1056,7 @@ function BoardCanvas({
       <div className="workspace">
         <div className="board-area">
           <div className="board-toolbar">
-            <CaseTitle
-              title={projectName || data.title}
-              subtitle={formatCaseSubtitle(data.subtitle, data.timezone)}
-            />
+            <CaseTitle title={projectName || data.title} />
             <div className="board-actions">
               <label className="board-search">
                 <Search size={14} />

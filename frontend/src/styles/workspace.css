@@ -38,7 +38,37 @@
 .canvas-wrap .react-flow__pane:active {
   cursor: grabbing;
 }
-.board-toolbar,
+/* Board: floating capsules over the edge-to-edge paper canvas. */
+.board-toolbar {
+  position: absolute;
+  z-index: 20;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.board-toolbar > * {
+  pointer-events: auto;
+}
+.board-toolbar .board-title {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--chrome-border);
+  border-radius: 8px;
+  background: var(--glass-fill), var(--surface);
+  box-shadow: var(--shadow);
+}
 .workspace-topbar {
   position: absolute;
   z-index: 20;
@@ -48,9 +78,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  min-height: 52px;
-  padding: 0 20px;
+  gap: 20px;
+  min-height: 46px;
+  padding: 0 18px;
   border: 0;
   border-bottom: 1px solid var(--chrome-border);
   border-radius: 0;
@@ -61,21 +91,12 @@
   min-width: 0;
 }
 .board-title h1 {
-  font-size: 15px;
-  font-weight: 550;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-.board-title > span {
-  display: block;
-  max-width: 460px;
-  font-size: 12px;
-  color: var(--muted);
-  margin-top: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .board-actions {
   display: flex;
@@ -93,12 +114,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--chrome-border);
+  border-radius: 8px;
   min-height: 36px;
   padding: 0 10px;
   color: var(--muted);
-  background: var(--field);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 .board-search:focus-within {
   outline: 2px solid var(--focus-ring);
@@ -107,7 +129,7 @@
 .board-search input {
   width: 140px;
   min-width: 0;
-  padding: 7px 0;
+  padding: 6px 0;
   border: 0;
   outline: none;
   background: transparent;
@@ -319,17 +341,25 @@
     height: 100dvh;
     flex-shrink: 0;
   }
-  .board-toolbar,
+  .board-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    padding: 0;
+  }
   .workspace-topbar {
     flex-wrap: wrap;
     gap: 10px;
     padding: 8px 16px;
   }
   .board-title {
-    flex: 1 1 100%;
+    flex: 0 1 auto;
+    max-width: 100%;
   }
   .board-actions {
-    flex: 1;
+    flex: 1 1 100%;
   }
   .board-search {
     flex: 1;
@@ -344,7 +374,12 @@
   }
 }
 @media (max-width: 540px) {
-  .board-toolbar,
+  .board-toolbar {
+    left: 10px;
+    right: 10px;
+    top: 10px;
+    padding: 0;
+  }
   .workspace-topbar {
     left: 0;
     right: 0;

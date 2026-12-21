@@ -1,6 +1,6 @@
 .case-workspace {
-  --topbar-clearance-y: 68px;
-  --topbar-height: 52px;
+  --topbar-clearance-y: 64px;
+  --topbar-height: 38px;
   --toolbar-clearance: 80px;
   position: relative;
   height: 100dvh;
@@ -201,26 +201,43 @@
   }
 }
 
-/* Case heading: a quiet "Investigation" eyebrow before the single case h1. */
+/* Case heading: MapleTrace brand mark and name, divider, then the single case h1. */
 .case-title-line {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
-.case-eyebrow {
+.case-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   flex-shrink: 0;
-  padding-right: 8px;
+  padding-right: 10px;
   border-right: 1px solid var(--chrome-border);
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 550;
-  letter-spacing: 0.06em;
-  line-height: 14px;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.case-brand .brand-mark {
+  flex-shrink: 0;
 }
 .case-title-line h1 {
   min-width: 0;
+  color: var(--text);
+}
+.case-section-label {
+  flex-shrink: 0;
+  padding-left: 10px;
+  border-left: 1px solid var(--chrome-border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 /* The run summary and run panel sit beside the floating toolbar, so they move

@@ -19,7 +19,6 @@ import {
   type WorkspaceView,
 } from "../routing";
 import { isMock } from "../api/client";
-import { formatCaseSubtitle } from "./presentation";
 import { EvidenceBrowser } from "./EvidenceBrowser";
 import { RecordsBrowser } from "./RecordsBrowser";
 import { RawEvidence } from "./RawEvidence";
@@ -39,21 +38,24 @@ const views = [
   { id: "audit", label: "Audit trail", icon: History },
 ] as const;
 
-/** The case heading shared by the evidence board's top bar and the section pages. */
+/** The brand mark and case heading shared by the evidence board and the section pages. */
 export function CaseTitle({
   title,
-  subtitle,
+  section,
 }: {
   title: string;
-  subtitle: string;
+  section?: string;
 }) {
   return (
     <div className="board-title">
       <div className="case-title-line">
-        <span className="case-eyebrow">Investigation</span>
+        <span className="case-brand">
+          <BrandMark size={16} />
+          <span>MapleTrace</span>
+        </span>
         <h1>{title}</h1>
+        {section && <span className="case-section-label">{section}</span>}
       </div>
-      <span>{subtitle}</span>
     </div>
   );
 }
@@ -253,7 +255,7 @@ export function CaseWorkspace({
             )}
           </button>
           <span className="case-toolbar-caption" hidden={!toolbarExpanded}>
-            <BrandMark size={16} /> MapleTrace
+            Menu
           </span>
         </div>
         <div id="case-toolbar-content" className="case-toolbar-content">
@@ -314,7 +316,7 @@ export function CaseWorkspace({
         <header className="workspace-topbar">
           <CaseTitle
             title={projectName || data.title}
-            subtitle={`${formatCaseSubtitle(data.subtitle, data.timezone)} · ${views.find((v) => v.id === view)?.label}`}
+            section={views.find((v) => v.id === view)?.label}
           />
         </header>
       )}
