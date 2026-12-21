@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-15T04:30:00Z",
+  "generatedAt": "2026-12-21T01:29:42Z",
   "title": "Design System: MapleTrace",
   "extensions": {
     "colorMeta": {
@@ -256,8 +256,8 @@
       },
       {
         "name": "card-rest",
-        "value": "drop-shadow(0 3px 4px #4e443b26)",
-        "purpose": "Filter on the paper silhouette of resting evidence cards."
+        "value": "0 3px 6px #4e443b2e",
+        "purpose": "Box shadow beneath resting evidence cards. Story cards use 0 3px 4px #4e443b26."
       },
       {
         "name": "review-focus",
@@ -375,7 +375,7 @@
       "refersTo": "evidence-pin",
       "description": "Paper record card: Excalifont title and summary, sans metadata, type-ink pushpin just inside the top edge, arrow-only inspect button. 248 × 224px.",
       "html": "<article class=\"ds-evidence-pin\"><span class=\"ds-pin\"></span><small>Event · 14:32</small><h3>Riverside meeting</h3><p>Source-linked evidence summary for review.</p><footer>2 sources <button aria-label=\"Inspect sources for Riverside meeting\">↗</button></footer></article>",
-      "css": ".ds-evidence-pin { position: relative; display: flex; flex-direction: column; width: 248px; height: 224px; box-sizing: border-box; padding: 14px 17px 4px; background: #ecf3ef; color: #383c31; filter: drop-shadow(0 3px 4px #4e443b26); border-radius: 3px 6px 4px 5px; cursor: pointer; } .ds-pin { position: absolute; top: 5px; left: calc(50% - 4.5px); width: 9px; height: 9px; border-radius: 50%; background: #17706a; box-shadow: 0 1px 2px #3d302840, inset 0 -1px 0 #00000026; } .ds-evidence-pin small { margin-top: 6px; color: #17706a; font: 400 11px \"DM Sans\", sans-serif; } .ds-evidence-pin h3 { margin: 6px 0 4px; font: 400 21px/1.18 Excalifont, \"DM Sans\", sans-serif; } .ds-evidence-pin p { margin: 0; font: 400 15px/1.4 Excalifont, \"DM Sans\", sans-serif; } .ds-evidence-pin footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font: 400 11px \"DM Sans\", sans-serif; color: #5b604f; } .ds-evidence-pin button { border: 0; background: transparent; color: #17706a; cursor: pointer; } .ds-evidence-pin button:focus-visible { outline: 2px solid #4e6038; outline-offset: 1px; }"
+      "css": ".ds-evidence-pin { position: relative; display: flex; flex-direction: column; width: 248px; height: 224px; box-sizing: border-box; padding: 14px 17px 4px; background: #ecf3ef; color: #383c31; box-shadow: 0 3px 6px #4e443b2e; border-radius: 3px 6px 4px 5px; cursor: pointer; } .ds-pin { position: absolute; top: 5px; left: calc(50% - 4.5px); width: 9px; height: 9px; border-radius: 50%; background: #17706a; box-shadow: 0 1px 2px #3d302840, inset 0 -1px 0 #00000026; } .ds-evidence-pin small { margin-top: 6px; color: #17706a; font: 400 11px \"DM Sans\", sans-serif; } .ds-evidence-pin h3 { margin: 6px 0 4px; font: 400 21px/1.18 Excalifont, \"DM Sans\", sans-serif; } .ds-evidence-pin p { margin: 0; font: 400 15px/1.4 Excalifont, \"DM Sans\", sans-serif; } .ds-evidence-pin footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font: 400 11px \"DM Sans\", sans-serif; color: #5b604f; } .ds-evidence-pin button { border: 0; background: transparent; color: #17706a; cursor: pointer; } .ds-evidence-pin button:focus-visible { outline: 2px solid #4e6038; outline-offset: 1px; }"
     },
     {
       "name": "Source Disclosure",

@@ -1,6 +1,7 @@
 import {
+  memo,
   useEffect,
-  useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -16,12 +17,13 @@ import {
   type Node,
 } from "@xyflow/react";
 import type { Origin } from "../api/types";
-import { markedOrigin } from "./board-colors";
 import { relationshipKind } from "./relationships";
 import { PIN_WIDTH, PIN_HEIGHT, threadHandles } from "./board-layout";
 import { paperOutline } from "./paper-note";
 import {
-  THREAD_CATEGORIES,
+  cardKind,
+  cardColors,
+  markedOrigin,
   threadCategory,
   threadColors,
 } from "./board-colors";
@@ -29,6 +31,7 @@ import {
   boundsOf,
   clampViewToContent,
   dragView,
+  drawingTransform,
   flowToMap,
   frameContent,
   grabOffset,
@@ -140,8 +143,6 @@ function useEasedBounds(target: Bounds): Bounds {
  * case) keeps the framing fixed while a replay reveals pins one by one.
  */
 export function CanvasMinimap({ frameNodes }: { frameNodes?: Node[] } = {}) {
-  const rawId = useId();
-  const markerId = `minimap-arrow-${rawId.replace(/:/g, "")}`;
   const nodes = useStore((state) => state.nodes);
   const edges = useStore((state) => state.edges);
   const view = useFlowView();
@@ -163,10 +164,10 @@ export function CanvasMinimap({ frameNodes }: { frameNodes?: Node[] } = {}) {
     pointerId: number;
     bounds: Bounds;
   } | null>(null);
-  const byId = useMemo(
-    () => new Map(nodes.map((node) => [node.id, node])),
-    [nodes],
-  );
+  // Keep the drawing in a fixed coordinate system. Even while the map
+  // eases beyond the pins, only the group transform and view overlay move.
+  const drawing = useMemo(() => frameContent(pins), [pins]);
+  const { x, y, scale } = drawingTransform(drawing, frame);
   const rect = viewRect(frame, view);
 
   function pointerToFlow(clientX: number, clientY: number, target: Element) {
@@ -288,64 +289,9 @@ export function CanvasMinimap({ frameNodes }: { frameNodes?: Node[] } = {}) {
           event.stopPropagation();
         }}
       >
-        <defs>
-          {THREAD_CATEGORIES.map((category) => (
-            <marker
-              key={category}
-              id={`${markerId}-${category}`}
-              viewBox="0 0 8 8"
-              refX={7}
-              refY={4}
-              markerWidth={4}
-              markerHeight={4}
-              orient="auto"
-            >
-              <path d="M0 0 L8 4 L0 8 Z" fill={threadColors[category].ink} />
-            </marker>
-          ))}
-        </defs>
-        {edges.map((edge) => (
-          <MinimapEdge
-            key={edge.id}
-            edge={edge}
-            nodes={byId}
-            frame={frame}
-            markerId={markerId}
-          />
-        ))}
-        {nodes.map((node) => {
-          const { width, height } = nodeSize(node);
-          const { x, y } = flowToMap(frame, node.position);
-          const isFocused = Boolean(node.data?.active || node.data?.isFocused);
-          return (
-            <g
-              key={node.id}
-              className={`board-minimap-node ${String(node.data?.type ?? "")}`}
-            >
-              <path
-                d={paperOutline(node.id)}
-                transform={`translate(${x} ${y}) scale(${(width * frame.scale) / PIN_WIDTH} ${(height * frame.scale) / PIN_HEIGHT})`}
-                className={`board-minimap-pin ${node.data.gapId ? "is-gap" : ""} ${node.data.certainty === "inferred" ? "is-inferred" : ""} ${isFocused ? "is-active" : ""}`}
-                vectorEffect="non-scaling-stroke"
-              />
-              {markedOrigin(node.data?.origin as Origin | undefined) && (
-                <rect
-                  className="board-minimap-origin"
-                  x={x + width * frame.scale - Math.max(3, 14 * frame.scale)}
-                  y={y + height * frame.scale - Math.max(2, 6 * frame.scale)}
-                  width={Math.max(3, 14 * frame.scale)}
-                  height={Math.max(2, 6 * frame.scale)}
-                />
-              )}
-              <circle
-                className="board-minimap-pushpin"
-                cx={x + (width * frame.scale) / 2}
-                cy={y + ((9.5 * height) / PIN_HEIGHT) * frame.scale}
-                r={Math.max(0.9, 4 * frame.scale)}
-              />
-            </g>
-          );
-        })}
+        <g transform={`translate(${x} ${y}) scale(${scale})`}>
+          <MinimapDrawing nodes={nodes} edges={edges} frame={drawing} />
+        </g>
         <path
           className="board-minimap-mask"
           fillRule="evenodd"
@@ -362,6 +308,88 @@ export function CanvasMinimap({ frameNodes }: { frameNodes?: Node[] } = {}) {
       </svg>
     </div>
   );
+}
+
+const MinimapDrawing = memo(function MinimapDrawing({
+  nodes,
+  edges,
+  frame,
+}: {
+  nodes: Node[];
+  edges: Edge[];
+  frame: MapFrame;
+}) {
+  // Keep the entire drawing in one bitmap. Panning the viewport rectangle
+  // otherwise makes the browser composite thousands of SVG paths per frame.
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const element = canvas.current;
+    const ctx = element?.getContext("2d");
+    if (!element || !ctx) return;
+    const ratio = Math.max(2, window.devicePixelRatio);
+    element.width = Math.ceil(frame.width * ratio);
+    element.height = Math.ceil(frame.height * ratio);
+    ctx.scale(element.width / frame.width, element.height / frame.height);
+    const byId = new Map(nodes.map((node) => [node.id, node]));
+    for (const edge of edges) drawThread(ctx, edge, byId, frame);
+    for (const node of nodes) drawPin(ctx, node, frame);
+  }, [nodes, edges, frame]);
+
+  return (
+    <foreignObject
+      width={frame.width}
+      height={frame.height}
+      pointerEvents="none"
+    >
+      <canvas
+        ref={canvas}
+        style={{ width: "100%", height: "100%", display: "block" }}
+        aria-hidden="true"
+      />
+    </foreignObject>
+  );
+});
+
+function drawPin(ctx: CanvasRenderingContext2D, node: Node, frame: MapFrame) {
+  const { x, y } = flowToMap(frame, node.position);
+  const size = nodeSize(node);
+  const width = size.width * frame.scale;
+  const height = size.height * frame.scale;
+  const { ink } = cardColors[cardKind(String(node.data.type))];
+  const active = node.data.active || node.data.isFocused;
+  const shape = new Path2D();
+  shape.addPath(
+    new Path2D(paperOutline(node.id)),
+    new DOMMatrix()
+      .translate(x, y)
+      .scale(width / PIN_WIDTH, height / PIN_HEIGHT),
+  );
+  ctx.fillStyle = `color-mix(in srgb, ${ink} 24%, #faf8f1)`;
+  ctx.fill(shape);
+  ctx.strokeStyle = active
+    ? "#c28a2e"
+    : node.data.gapId
+      ? "#9a6418"
+      : `color-mix(in srgb, ${ink} 60%, #9c9584)`;
+  ctx.lineWidth = active ? 2 : node.data.gapId ? 1.5 : 0.75;
+  ctx.setLineDash(node.data.certainty === "inferred" ? [2.5, 1.5] : []);
+  ctx.stroke(shape);
+  if (markedOrigin(node.data.origin as Origin | undefined)) {
+    const w = Math.max(3, 14 * frame.scale);
+    const h = Math.max(2, 6 * frame.scale);
+    ctx.fillStyle = "#33373d";
+    ctx.fillRect(x + width - w, y + height - h, w, h);
+  }
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.arc(
+    x + width / 2,
+    y + (9.5 * height) / PIN_HEIGHT,
+    Math.max(0.9, 4 * frame.scale),
+    0,
+    2 * Math.PI,
+  );
+  ctx.fill();
 }
 
 /** Zoom readout inside the zoom controls; pressing it returns to 100%. */
@@ -381,20 +409,15 @@ export function ZoomReadout() {
   );
 }
 
-function MinimapEdge({
-  edge,
-  nodes,
-  frame,
-  markerId,
-}: {
-  edge: Edge;
-  nodes: Map<string, Node>;
-  frame: MapFrame;
-  markerId: string;
-}) {
+function drawThread(
+  ctx: CanvasRenderingContext2D,
+  edge: Edge,
+  nodes: Map<string, Node>,
+  frame: MapFrame,
+) {
   const source = nodes.get(edge.source);
   const target = nodes.get(edge.target);
-  if (!source || !target) return null;
+  if (!source || !target) return;
   const handles = threadHandles(source.position, target.position);
   const sourceSide = handles.sourceHandle.slice("source-".length) as Position;
   const targetSide = handles.targetHandle.slice("target-".length) as Position;
@@ -430,15 +453,30 @@ function MinimapEdge({
   });
   const kind = edge.data?.kind ?? relationshipKind(edge.type ?? "");
   const isEdgeActive = Boolean(edge.selected || edge.data?.isFocused);
-  return (
-    <path
-      d={path}
-      className={`board-minimap-thread ${String(edge.data?.category ?? "")} ${kind !== "observed" ? `is-${kind}` : ""} ${isEdgeActive ? "is-active" : ""}`}
-      markerEnd={
-        edge.data?.directed === true
-          ? `url(#${markerId}-${threadCategory(String(edge.data?.category ?? edge.type ?? ""))})`
-          : undefined
-      }
-    />
+  const category = threadCategory(
+    String(edge.data?.category ?? edge.type ?? ""),
   );
+  const ink = threadColors[category].ink;
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = isEdgeActive ? 2 : 1.2;
+  ctx.lineCap = "round";
+  ctx.setLineDash(
+    kind === "claim" ? [1, 2] : kind === "inference" ? [3, 2] : [],
+  );
+  ctx.stroke(new Path2D(path));
+  if (!edge.data?.directed) return;
+  ctx.save();
+  ctx.translate(end.x, end.y);
+  ctx.rotate(arrowAngle[targetSide]);
+  ctx.scale(ctx.lineWidth, ctx.lineWidth);
+  ctx.fillStyle = ink;
+  ctx.fill(new Path2D("M-3.5 -2 L0.5 0 L-3.5 2 Z"));
+  ctx.restore();
 }
+
+const arrowAngle = {
+  [Position.Left]: 0,
+  [Position.Right]: Math.PI,
+  [Position.Top]: Math.PI / 2,
+  [Position.Bottom]: -Math.PI / 2,
+};

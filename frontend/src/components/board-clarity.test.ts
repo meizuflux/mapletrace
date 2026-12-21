@@ -12,7 +12,10 @@ import {
   tidyLabel,
 } from "./readable";
 import { placeThreadLabels, threadPoint } from "./thread-geometry";
-import { createReuse, searchText } from "./board-render";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PinHandles, pinHandles } from "./PinHandles";
+import { createReuse, searchText, threadLayout } from "./board-render";
 
 describe("readable card wording", () => {
   it("prefers the backend's display label and keeps the raw label as metadata", () => {
@@ -185,4 +188,60 @@ describe("render reuse", () => {
     expect(reuse("a", [1, "x"], () => ({ n: 2 }))).toBe(first);
     expect(reuse("a", [2, "x"], () => ({ n: 3 }))).toEqual({ n: 3 });
   });
+});
+
+describe("thread layout during card drags", () => {
+  it("updates endpoints while reusing the last label placement", () => {
+    const labels = { spots: new Map([["e", 0.7]]), covered: new Set(["e"]) };
+    const edges = [{ id: "e", source: "a", target: "b" }];
+    const layout = (x: number) =>
+      threadLayout(
+        edges,
+        [
+          { id: "a", position: { x: 0, y: 0 } },
+          { id: "b", position: { x, y: 0 } },
+        ],
+        [],
+        labels,
+      );
+    const left = layout(-300);
+    expect(left.handles.get("e")?.sourceHandle).toBe("source-left");
+    expect(layout(300).handles.get("e")?.sourceHandle).toBe("source-right");
+    expect(left.spots).toBe(labels.spots);
+    expect(left.covered).toBe(labels.covered);
+  });
+});
+
+it("connects offscreen pins at the midpoint of each side", () => {
+  const handles = pinHandles(252, 216) ?? [];
+  expect(handles).toHaveLength(8);
+  for (const type of ["source", "target"]) {
+    const centres = Object.fromEntries(
+      handles
+        .filter((h) => h.type === type)
+        .map((h) => [
+          h.id,
+          [h.x + (h.width ?? 0) / 2, h.y + (h.height ?? 0) / 2],
+        ]),
+    );
+    expect(centres).toEqual({
+      [`${type}-top`]: [126, 0],
+      [`${type}-bottom`]: [126, 216],
+      [`${type}-left`]: [0, 108],
+      [`${type}-right`]: [252, 108],
+    });
+  }
+});
+
+it("renders read-only anchors matching the offscreen handle ids and sides", () => {
+  const html = renderToStaticMarkup(createElement(PinHandles));
+  for (const handle of pinHandles(252, 216) ?? []) {
+    const anchor = html
+      .split("<span")
+      .find((tag) => tag.includes(`data-handleid="${handle.id}"`));
+    expect(anchor).toContain(`data-handlepos="${handle.position}"`);
+    expect(anchor).toContain(
+      `react-flow__handle-${handle.position} ${handle.type}`,
+    );
+  }
 });

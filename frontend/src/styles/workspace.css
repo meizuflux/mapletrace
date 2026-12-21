@@ -245,16 +245,6 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
-.board-minimap-thread {
-  fill: none;
-  stroke-width: 1.2;
-  stroke-linecap: round;
-}
-.board-minimap-pin {
-  fill: #faf8f1;
-  stroke: #9c9584;
-  stroke-width: 0.75;
-}
 .board-minimap-map rect.board-minimap-view {
   fill: none;
   stroke: var(--brand-500);
